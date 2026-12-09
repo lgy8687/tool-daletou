@@ -1,5 +1,5 @@
 // 页面逻辑与选号函数；初始数据位于“历史期数.js”。
-// 100 Authentic Official Chinese Super Lotto Draws (26122 down to 26023)
+// Initial data: official latest 100 draws through 26140
     
 
     // Global App State
@@ -140,7 +140,10 @@
         if (stored) {
           const parsed = JSON.parse(stored);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed;
+            // 合并已保存数据；相同期号保留本机记录，新内置期数自动补入。
+            const merged = new Map(DEFAULT_DRAWS.map(d => [String(d.issue), d]));
+            parsed.forEach(d => { if (d && d.issue) merged.set(String(d.issue), d); });
+            return Array.from(merged.values()).sort((a, b) => Number(b.issue) - Number(a.issue)).slice(0, 100);
           }
         }
       } catch (e) {
@@ -786,7 +789,7 @@
         const newDraw = generateOptimalDraw();
         renderSelectedDraw(newDraw);
         renderBatchFive();
-        showToast('已重置为官方真实 100 期（26122~26023期）历史数据！', 'info');
+        showToast('已重置为网页内置的最近100期数据！', 'info');
       });
 
       // Form: Add New Issue (FIFO Sliding Window with Deduplication & Auto-Sort)
