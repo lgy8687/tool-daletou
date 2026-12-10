@@ -689,18 +689,20 @@
       const tabBtnGen = document.getElementById('tab-btn-generator');
       const tabBtnTrends = document.getElementById('tab-btn-trends');
       const tabBtnManager = document.getElementById('tab-btn-manager');
+      const tabBtnCompare = document.getElementById('tab-btn-compare');
 
       const viewGen = document.getElementById('view-generator');
       const viewTrends = document.getElementById('view-trends');
       const viewManager = document.getElementById('view-manager');
+      const viewCompare = document.getElementById('view-compare');
 
       function switchTab(activeBtn, activeView) {
-        [tabBtnGen, tabBtnTrends, tabBtnManager].forEach(b => {
+        [tabBtnGen, tabBtnTrends, tabBtnCompare, tabBtnManager].forEach(b => {
           b.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white flex items-center gap-1.5';
         });
         activeBtn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all bg-rose-600 text-white shadow-sm flex items-center gap-1.5';
 
-        [viewGen, viewTrends, viewManager].forEach(v => v.classList.add('hidden'));
+        [viewGen, viewTrends, viewCompare, viewManager].forEach(v => v.classList.add('hidden'));
         activeView.classList.remove('hidden');
       }
 
@@ -709,6 +711,10 @@
         switchTab(tabBtnTrends, viewTrends);
         renderTrends();
         renderHistoryTable();
+      });
+      tabBtnCompare.addEventListener('click', () => {
+        switchTab(tabBtnCompare, viewCompare);
+        renderGuardComparison();
       });
       tabBtnManager.addEventListener('click', () => switchTab(tabBtnManager, viewManager));
 
@@ -937,3 +943,34 @@
         failedGenerations,algorithm:summary(algorithm),random:summary(random),perIssue,
         note:'两组比较实际生成的相同注数；失败单独记录。重复次数不是独立开奖期数。命中矩阵行=前区命中数，列=后区命中数；不换算奖金，不自动判定优势或修改规则。'};
     }
+
+// 守号与全部历史比对，加载失败时不显示错误结论。
+async function renderGuardComparison() {
+  const groups = [
+    {front:[2,3,6,14,21], back:[2,3,6,12]},
+    {front:[2,10,16,26,28], back:[7,12]}
+  ];
+  const status = document.getElementById('compare-status');
+  const valid = d => d && /^\d{5}$/.test(String(d.issue)) &&
+    Array.isArray(d.front) && d.front.length === 5 && new Set(d.front).size === 5 && d.front.every(n => Number.isInteger(n) && n >= 1 && n <= 35) &&
+    Array.isArray(d.back) && d.back.length === 2 && new Set(d.back).size === 2 && d.back.every(n => Number.isInteger(n) && n >= 1 && n <= 12);
+  status.textContent = '正在读取历史开奖数据…';
+  try {
+    const response = await fetch('大乐透官方全部历史.json');
+    if (!response.ok) throw new Error('无法读取历史数据');
+    const data = await response.json();
+    if (!Array.isArray(data) || !data.length || !data.every(valid)) throw new Error('历史数据格式不正确');
+    const merged = new Map(data.map(d => [String(d.issue), d]));
+    currentDraws.filter(valid).forEach(d => { if (!merged.has(String(d.issue))) merged.set(String(d.issue), d); });
+    const history = [...merged.values()].sort((a,b) => Number(a.issue)-Number(b.issue));
+    status.textContent = `已比对 ${history.length} 期：第 ${history[0].issue} 期至第 ${history[history.length-1].issue} 期`;
+    groups.forEach((g,i) => {
+      const wins = history.filter(d => d.front.every(n => g.front.includes(n)) && d.back.every(n => g.back.includes(n)));
+      document.getElementById(`compare-result-${i+1}`).textContent = wins.length ? `中过一等奖：${wins.length} 期` : '未中过一等奖';
+      document.getElementById(`compare-periods-${i+1}`).textContent = wins.length ? '中奖期号：' + wins.map(d => d.issue).join('、') : '';
+    });
+  } catch (e) {
+    status.textContent = '历史数据读取失败，请检查网络后重试。';
+    [1,2].forEach(i => { document.getElementById(`compare-result-${i}`).textContent='暂无法比对'; document.getElementById(`compare-periods-${i}`).textContent=''; });
+  }
+}
