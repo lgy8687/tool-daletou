@@ -714,7 +714,7 @@
       });
       tabBtnCompare.addEventListener('click', () => {
         switchTab(tabBtnCompare, viewCompare);
-        renderGuardComparison();
+        if (!guardCompared) renderGuardComparison();
       });
       tabBtnManager.addEventListener('click', () => switchTab(tabBtnManager, viewManager));
 
@@ -944,33 +944,52 @@
         note:'两组比较实际生成的相同注数；失败单独记录。重复次数不是独立开奖期数。命中矩阵行=前区命中数，列=后区命中数；不换算奖金，不自动判定优势或修改规则。'};
     }
 
-// 守号与全部历史比对，加载失败时不显示错误结论。
+// 守号比对：不修改开奖记录；官方数据优先于相同期号的本机记录。
+let guardCompared = false;
 async function renderGuardComparison() {
-  const groups = [
-    {front:[2,3,6,14,21], back:[2,3,6,12]},
-    {front:[2,10,16,26,28], back:[7,12]}
-  ];
   const status = document.getElementById('compare-status');
-  const valid = d => d && /^\d{5}$/.test(String(d.issue)) &&
-    Array.isArray(d.front) && d.front.length === 5 && new Set(d.front).size === 5 && d.front.every(n => Number.isInteger(n) && n >= 1 && n <= 35) &&
-    Array.isArray(d.back) && d.back.length === 2 && new Set(d.back).size === 2 && d.back.every(n => Number.isInteger(n) && n >= 1 && n <= 12);
-  status.textContent = '正在读取历史开奖数据…';
+  const parse = (id, min, max, minimum, maximum) => {
+    const raw = document.getElementById(id).value.trim();
+    const parts = raw.split(/[\s,，、]+/).filter(Boolean);
+    if (parts.some(p => !/^\d+$/.test(p))) throw new Error('号码请用空格或逗号分隔');
+    const nums = parts.map(Number);
+    if (nums.length < minimum || nums.length > maximum || new Set(nums).size !== nums.length || nums.some(n => n < min || n > max)) throw new Error(`前区须选5个不同的1—35号码；后区须选2—12个不同的1—12号码`);
+    return nums;
+  };
   try {
+    const groups = [1,2].map(i => ({front:parse(`guard-front-${i}`,1,35,5,5), back:parse(`guard-back-${i}`,1,12,2,12)}));
+    status.textContent = '正在比对，请稍候…';
+    [1,2].forEach(i => { document.getElementById(`guard-result-${i}`).textContent = '比对中…'; });
     const response = await fetch('大乐透官方全部历史.json');
-    if (!response.ok) throw new Error('无法读取历史数据');
+    if (!response.ok) throw new Error('历史数据暂时无法读取，请检查网络后重试');
     const data = await response.json();
+    const valid = d => d && /^\d{5}$/.test(String(d.issue)) && Array.isArray(d.front) && d.front.length===5 && new Set(d.front).size===5 && d.front.every(n=>Number.isInteger(n)&&n>=1&&n<=35) && Array.isArray(d.back) && d.back.length===2 && new Set(d.back).size===2 && d.back.every(n=>Number.isInteger(n)&&n>=1&&n<=12);
     if (!Array.isArray(data) || !data.length || !data.every(valid)) throw new Error('历史数据格式不正确');
     const merged = new Map(data.map(d => [String(d.issue), d]));
     currentDraws.filter(valid).forEach(d => { if (!merged.has(String(d.issue))) merged.set(String(d.issue), d); });
-    const history = [...merged.values()].sort((a,b) => Number(a.issue)-Number(b.issue));
-    status.textContent = `已比对 ${history.length} 期：第 ${history[0].issue} 期至第 ${history[history.length-1].issue} 期`;
+    const history = [...merged.values()].sort((a,b)=>Number(a.issue)-Number(b.issue));
     groups.forEach((g,i) => {
-      const wins = history.filter(d => d.front.every(n => g.front.includes(n)) && d.back.every(n => g.back.includes(n)));
-      document.getElementById(`compare-result-${i+1}`).textContent = wins.length ? `中过一等奖：${wins.length} 期` : '未中过一等奖';
-      document.getElementById(`compare-periods-${i+1}`).textContent = wins.length ? '中奖期号：' + wins.map(d => d.issue).join('、') : '';
+      const four=[],five=[],jackpot=[];
+      history.forEach(d=>{const front=d.front.filter(n=>g.front.includes(n)).length; if(front===4)four.push(d.issue);if(front===5){five.push(d.issue);if(d.back.every(n=>g.back.includes(n)))jackpot.push(d.issue);}});
+      const dest=document.getElementById(`guard-result-${i+1}`);dest.replaceChildren();
+      [["前区中4个",four],["前区中5个",five],["一等奖",jackpot]].forEach(([label,issues])=>{
+        const row=document.createElement('div');row.className='border-t border-slate-800 pt-2 mt-2';
+        const name=document.createElement('span');name.className='text-slate-200 font-semibold';name.textContent=`${label}：${issues.length}期`;row.appendChild(name);
+        if(issues.length){const details=document.createElement('details');details.className='mt-1 text-xs text-slate-400';const summary=document.createElement('summary');summary.textContent='查看期号';details.appendChild(summary);const content=document.createElement('p');content.textContent=issues.join('、');details.appendChild(content);row.appendChild(details);}dest.appendChild(row);
+      });
     });
-  } catch (e) {
-    status.textContent = '历史数据读取失败，请检查网络后重试。';
-    [1,2].forEach(i => { document.getElementById(`compare-result-${i}`).textContent='暂无法比对'; document.getElementById(`compare-periods-${i}`).textContent=''; });
+    status.textContent=`已比对 ${history.length} 期（${history[0].issue}—${history[history.length-1].issue}）`;guardCompared=true;
+  } catch(e) {
+    status.textContent=e.message || '比对失败，请重试';
+    [1,2].forEach(i=>{document.getElementById(`guard-result-${i}`).textContent='本次没有完成比对';});guardCompared=false;
   }
 }
+document.getElementById('guard-run').addEventListener('click', renderGuardComparison);
+
+[1,2].forEach(i => ['front','back'].forEach(part => {
+  document.getElementById(`guard-${part}-${i}`).addEventListener('input', () => {
+    guardCompared = false;
+    document.getElementById(`guard-result-${i}`).textContent = '号码已修改，请点击开始比对';
+    document.getElementById('compare-status').textContent = '号码已修改，请重新比对';
+  });
+}));

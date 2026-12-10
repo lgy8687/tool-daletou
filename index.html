@@ -479,24 +479,25 @@
       </div>
     </section>
 
-    <!-- 守号比对与其他功能共用同一页面 -->
     <section id="view-compare" class="hidden space-y-6">
-      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 sm:p-8 space-y-3">
-        <h2 class="text-xl font-bold text-white">守号一等奖比对</h2>
-        <p id="compare-status" class="text-sm text-slate-400" role="status">正在读取历史开奖数据…</p>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-5 space-y-2">
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 sm:p-8 space-y-5">
+        <div><h2 class="text-xl font-bold text-white">守号历史比对</h2><p class="text-sm text-slate-400 mt-1">输入前区和后区号码，查看历史上开出过几次。</p></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-5 space-y-3">
             <h3 class="font-semibold text-slate-200">第一组 · 后区复式</h3>
-            <p class="text-rose-400 font-bold font-mono-num">02 03 06 14 21 <span class="text-blue-600">+ 02 03 06 12</span></p>
-            <p id="compare-result-1" class="text-lg font-bold text-slate-200">比对中…</p><p id="compare-periods-1" class="text-sm text-slate-400"></p>
+            <label class="block text-xs text-slate-400">前区5个号码<input id="guard-front-1" value="02 03 06 14 21" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-800 bg-white text-slate-900 font-mono-num" aria-label="第一组前区号码"></label>
+            <label class="block text-xs text-slate-400">后区2至12个号码<input id="guard-back-1" value="02 03 06 12" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-800 bg-white text-slate-900 font-mono-num" aria-label="第一组后区号码"></label>
+            <div id="guard-result-1" class="text-sm text-slate-400">等待比对</div>
           </div>
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-5 space-y-2">
-            <h3 class="font-semibold text-slate-200">小雨 · 单注</h3>
-            <p class="text-rose-400 font-bold font-mono-num">02 10 16 26 28 <span class="text-blue-600">+ 07 12</span></p>
-            <p id="compare-result-2" class="text-lg font-bold text-slate-200">比对中…</p><p id="compare-periods-2" class="text-sm text-slate-400"></p>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-5 space-y-3">
+            <h3 class="font-semibold text-slate-200">第二组 · 小雨</h3>
+            <label class="block text-xs text-slate-400">前区5个号码<input id="guard-front-2" value="02 10 16 26 28" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-800 bg-white text-slate-900 font-mono-num" aria-label="第二组前区号码"></label>
+            <label class="block text-xs text-slate-400">后区2至12个号码<input id="guard-back-2" value="07 12" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-800 bg-white text-slate-900 font-mono-num" aria-label="第二组后区号码"></label>
+            <div id="guard-result-2" class="text-sm text-slate-400">等待比对</div>
           </div>
         </div>
-        <p class="text-xs text-slate-400">第一组后区4个号码按复式展开，开奖号码的两个后区都包含其中且前区5个全中，即算中一等奖。本设备录入的新期数也会参与比对；开奖以官方结果为准。</p>
+        <div class="flex flex-wrap items-center gap-3"><button id="guard-run" type="button" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white font-semibold">开始比对</button><span id="compare-status" class="text-sm text-slate-400" role="status">点击开始比对历史开奖</span></div>
+        <p class="text-xs text-slate-400">前区中4个、中5个分别统计；一等奖要求前区5个全中，且开奖号码的2个后区都在所选号码内。历史数据与本设备录入的新期数都会参与比对。</p>
       </div>
     </section>
 
@@ -509,6 +510,6 @@
 
   <!-- Script Logic -->
   <script src="历史期数.js"></script>
-  <script src="函数代码.js"></script>
+  <script src="函数代码.js?v=20261211-2"></script>
 </body>
 </html>
