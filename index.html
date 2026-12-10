@@ -64,7 +64,7 @@
     ::-webkit-scrollbar-thumb { background:#cbd5e1; }
 
   </style>
-  <link rel="stylesheet" href="数据对比.css?v=20261211-4">
+  <link rel="stylesheet" href="数据对比.css?v=20261211-5">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-rose-500 selection:text-white">
 
@@ -482,10 +482,10 @@
 
     <section id="view-compare" class="hidden space-y-6">
       <div class="compare-app">
-        <div class="compare-heading"><div><p class="compare-kicker">大乐透 · 号码核对</p><h2>数据对比</h2><p>同时输入两组号码，选择想要查看的结果。</p></div><div class="compare-header-count" id="compare-dataset-status" role="status">等待加载历史数据</div></div>
+        <div class="compare-heading"><div><p class="compare-kicker">大乐透 · 号码核对</p><h2>数据对比</h2><p>输入号码，可按需要添加多组并同时比对。</p></div><div class="compare-header-count" id="compare-dataset-status" role="status">等待加载历史数据</div></div>
         <section class="compare-panel" aria-labelledby="compare-input-title"><div class="compare-panel-top"><div><span class="compare-step">01</span><h3 id="compare-input-title">填写号码</h3></div><button type="button" class="compare-text-button" id="compare-clear">清空号码</button></div>
-          <div class="compare-presets"><span>常用号码</span><button type="button" id="compare-preset-own">我的守号 · 填入两组</button></div>
-          <div id="compare-groups"></div><p class="compare-hint" id="compare-input-message" aria-live="polite">每格输入两位数字后自动跳到下一格，例如 01、09、12。点 + 增加号码格。</p>
+          <div class="compare-presets" id="compare-presets"><span>常用号码</span><button type="button" id="compare-preset-own">我的守号 · 填入两组</button><span id="compare-saved-presets" class="compare-saved-presets"></span></div><p class="compare-preset-hint" id="compare-active-hint">点击输入框选择要填入的号码组；保存的号码仅保存在当前浏览器。</p>
+          <div id="compare-groups"></div><button type="button" id="compare-add-group" class="compare-add-group">＋ 再加一组</button><p class="compare-hint" id="compare-input-message" aria-live="polite">每格输入两位数字后自动跳到下一格，例如 01、09、12。点 + 增加号码格。</p>
         </section>
         <section class="compare-panel" aria-labelledby="compare-options-title"><div class="compare-panel-top"><div><span class="compare-step">02</span><h3 id="compare-options-title">选择对比内容</h3></div></div><div class="compare-options">
           <label><input type="checkbox" data-metric="jackpot" checked><span><strong>完整号码开出过</strong><small>前区和后区全部对上</small></span></label>
@@ -509,6 +509,6 @@
   <!-- Script Logic -->
   <script src="历史期数.js"></script>
   <script src="函数代码.js?v=20261211-3"></script>
-  <script src="数据对比.js?v=20261211-4"></script>
+  <script src="数据对比.js?v=20261211-5"></script>
 </body>
 </html>
