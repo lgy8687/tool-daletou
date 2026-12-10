@@ -64,7 +64,7 @@
     ::-webkit-scrollbar-thumb { background:#cbd5e1; }
 
   </style>
-  <link rel="stylesheet" href="数据对比.css?v=20261211-3">
+  <link rel="stylesheet" href="数据对比.css?v=20261211-4">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-rose-500 selection:text-white">
 
@@ -482,17 +482,20 @@
 
     <section id="view-compare" class="hidden space-y-6">
       <div class="compare-app">
-        <div class="compare-heading"><div><p class="compare-kicker">大乐透 · 号码核对</p><h2>数据对比</h2><p>输入一组号码，勾选想看的结果。</p></div><div class="compare-header-count" id="compare-dataset-status" role="status">等待加载历史数据</div></div>
-        <section class="compare-panel" aria-labelledby="compare-input-title">
-          <div class="compare-panel-top"><div><span class="compare-step">01</span><h3 id="compare-input-title">填写号码</h3></div><button type="button" class="compare-text-button" id="compare-clear">清空号码</button></div>
-          <div class="compare-presets"><span>常用号码</span><button type="button" id="compare-preset-own">我的守号</button><button type="button" id="compare-preset-xiaoyu">小雨的号码</button></div>
-          <div class="compare-input-groups"><div class="compare-zone"><div class="compare-zone-label"><span class="compare-dot red"></span><strong>前区</strong><span>选择5个 · 01—35</span></div><div id="compare-front-slots" class="number-slots"></div></div><div class="compare-zone"><div class="compare-zone-label"><span class="compare-dot blue"></span><strong>后区</strong><span>01—12</span><label class="compare-select-label">号码个数 <select id="compare-back-count" aria-label="后区号码个数"></select></label></div><div id="compare-back-slots" class="number-slots"></div></div></div>
-          <p class="compare-hint" id="compare-input-message" aria-live="polite">输入两位数字后自动跳到下一格，例如 01、09、12。</p>
+        <div class="compare-heading"><div><p class="compare-kicker">大乐透 · 号码核对</p><h2>数据对比</h2><p>同时输入两组号码，选择想要查看的结果。</p></div><div class="compare-header-count" id="compare-dataset-status" role="status">等待加载历史数据</div></div>
+        <section class="compare-panel" aria-labelledby="compare-input-title"><div class="compare-panel-top"><div><span class="compare-step">01</span><h3 id="compare-input-title">填写号码</h3></div><button type="button" class="compare-text-button" id="compare-clear">清空号码</button></div>
+          <div class="compare-presets"><span>常用号码</span><button type="button" id="compare-preset-own">我的守号 · 填入两组</button></div>
+          <div id="compare-groups"></div><p class="compare-hint" id="compare-input-message" aria-live="polite">每格输入两位数字后自动跳到下一格，例如 01、09、12。点 + 增加号码格。</p>
         </section>
-        <section class="compare-panel" aria-labelledby="compare-options-title"><div class="compare-panel-top"><div><span class="compare-step">02</span><h3 id="compare-options-title">选择对比内容</h3></div></div>
-          <div class="compare-options"><label><input type="checkbox" data-metric="jackpot" checked><span><strong>一等奖</strong><small>前区5个与后区2个都对上</small></span></label><label><input type="checkbox" data-metric="front5" checked><span><strong>前区中5个</strong><small>前区5个号码全相同</small></span></label><label><input type="checkbox" data-metric="front4" checked><span><strong>前区中4个</strong><small>恰好4个号码相同</small></span></label><label><input type="checkbox" data-metric="winning"><span><strong>历史是否中奖</strong><small>按现行中奖条件回看</small></span></label><label><input type="checkbox" data-metric="back2"><span><strong>后区中2个</strong><small>开奖号码包含于所选后区</small></span></label><label><input type="checkbox" data-metric="last"><span><strong>最新一期比对</strong><small>看最近一期命中了几个</small></span></label></div>
-        </section>
-        <section class="compare-panel" aria-labelledby="compare-results-title"><div class="compare-panel-top"><div><span class="compare-step">03</span><h3 id="compare-results-title">对比结果</h3></div></div><p class="compare-result-status" id="compare-status" role="status">填写号码后，结果会自动显示。</p><div id="compare-results" class="compare-result-grid"></div><p class="compare-note">前区中4个不包含中5个；历史是否中奖按现行条件模拟，不代表旧期实际兑奖结果。数据截至已收录的最新期号，不自动联网更新。</p></section>
+        <section class="compare-panel" aria-labelledby="compare-options-title"><div class="compare-panel-top"><div><span class="compare-step">02</span><h3 id="compare-options-title">选择对比内容</h3></div></div><div class="compare-options">
+          <label><input type="checkbox" data-metric="jackpot" checked><span><strong>完整号码开出过</strong><small>前区和后区全部对上</small></span></label>
+          <label><input type="checkbox" data-metric="front5" checked><span><strong>前区中5个</strong><small>前区有5个号码相同</small></span></label>
+          <label><input type="checkbox" data-metric="front4" checked><span><strong>前区中4个</strong><small>前区恰好4个号码相同</small></span></label>
+          <label><input type="checkbox" data-metric="front3"><span><strong>前区中3个</strong><small>前区恰好3个号码相同</small></span></label>
+          <label><input type="checkbox" data-metric="back2"><span><strong>后区中2个</strong><small>所选后区包含开奖号码</small></span></label>
+          <label><input type="checkbox" data-metric="last"><span><strong>最新一期比对</strong><small>看最近一期命中了几个</small></span></label>
+        </div></section>
+        <section class="compare-panel" aria-labelledby="compare-results-title"><div class="compare-panel-top"><div><span class="compare-step">03</span><h3 id="compare-results-title">对比结果</h3></div></div><p class="compare-result-status" id="compare-status" role="status">填写号码后，结果会自动显示。</p><div id="compare-results"></div><p class="compare-note">前区3个、4个、5个分别按恰好命中数统计。复式按所选号码包含开奖号码来比对；开奖以官方结果为准。数据不会自动更新。</p></section>
       </div>
     </section>
 
@@ -506,6 +509,6 @@
   <!-- Script Logic -->
   <script src="历史期数.js"></script>
   <script src="函数代码.js?v=20261211-3"></script>
-  <script src="数据对比.js?v=20261211-3"></script>
+  <script src="数据对比.js?v=20261211-4"></script>
 </body>
 </html>
