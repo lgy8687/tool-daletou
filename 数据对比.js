@@ -11,10 +11,19 @@
   function loadData(){if(!promise)promise=fetch('大乐透官方全部历史.json').then(r=>{if(!r.ok)throw Error('历史数据读取失败，请检查网络后重试');return r.json()}).then(d=>{if(!Array.isArray(d)||!d.length||!d.every(validDraw))throw Error('历史数据格式不正确');return d}).catch(e=>{promise=null;throw e});return promise}
   function inputGroup(g){const f=slots(g,'front'),b=slots(g,'back'),all=[...f,...b];all.forEach(x=>x.classList.remove('invalid'));if(all.every(x=>!x.value))return {empty:true};if(all.some(x=>!x.value))return {incomplete:true};for(const group of [f,b]){let nums=group.map(x=>Number(x.value));if(new Set(nums).size!==nums.length){group.forEach(x=>{if(nums.filter(n=>n===Number(x.value)).length>1)x.classList.add('invalid')});return {error:`第${groupIds().indexOf(g)+1}组同一区号码不能重复。`}}if(group.some(x=>Number(x.value)<1||Number(x.value)>(x.dataset.zone==='front'?35:12)))return {error:`第${groupIds().indexOf(g)+1}组号码超出范围。`}}return {front:f.map(x=>Number(x.value)),back:b.map(x=>Number(x.value))}}
   function groupIds(){return [...$('compare-groups').children].map(x=>Number(x.dataset.groupId))}
-  function updateGroupTitles(){const ids=groupIds();ids.forEach((id,i)=>{let w=document.querySelector(`[data-group-id="${id}"]`);w.querySelector('.group-heading').textContent=`第${i+1}组`;w.querySelector('[data-remove]').hidden=ids.length===1});$('compare-active-hint').textContent='每个名称保存当前所有号码组，点名称后一起调出；仅保存在当前浏览器。'}
+  function updateGroupTitles(){const ids=groupIds();ids.forEach((id,i)=>{let w=document.querySelector(`[data-group-id="${id}"]`);w.querySelector('.group-heading').textContent=`第${i+1}组`;w.querySelector('[data-remove]').hidden=ids.length===1});$('compare-active-hint').textContent='全部号码存为一个名称，点击即可一起调出。仅保存在当前浏览器。'}
   function addGroup(){let g=nextId++;createGroup(g);return g}
   function fillGroup(g,entry){for(const zone of ['front','back']){const nums=entry[zone];setCount(g,zone,nums.length);slots(g,zone).forEach((x,i)=>x.value=String(nums[i]).padStart(2,'0'))}activeId=g;updateGroupTitles()}
   function loadSet(groups){$('compare-groups').replaceChildren();for(const group of groups){let id=addGroup();fillGroup(id,group)}activeId=groupIds()[0];updateGroupTitles();refresh()}
+  $('check-one').onclick=()=>{
+    if(!currentSelection)return;
+    $('tab-btn-compare').click();
+    const ids=groupIds();
+    const target=ids.find(g=>inputGroup(g).empty) ?? addGroup();
+    fillGroup(target,currentSelection);
+    refresh();
+    document.querySelector('[data-group-id="'+target+'"]').scrollIntoView({block:'nearest'});
+  };
   function setPreset(){loadSet(presets)}
   function readSaved(){try{const v=JSON.parse(localStorage.getItem(savedKey)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
   function validSavedGroup(g){return g&&Array.isArray(g.front)&&g.front.length>=5&&g.front.length<=35&&new Set(g.front).size===g.front.length&&g.front.every(n=>Number.isInteger(n)&&n>=1&&n<=35)&&Array.isArray(g.back)&&g.back.length>=2&&g.back.length<=12&&new Set(g.back).size===g.back.length&&g.back.every(n=>Number.isInteger(n)&&n>=1&&n<=12)}

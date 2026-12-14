@@ -130,7 +130,7 @@
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(-10px)';
         setTimeout(() => toast.remove(), 300);
-      }, 3500);
+      }, 1800);
     }
 
     // LocalStorage helper (using v3 key to load authentic 100 draws cleanly)
@@ -381,6 +381,7 @@
 
       renderTrends();
       renderHistoryTable();
+      window.renderOverview?.(currentDraws);
     }
 
     // Render balls to DOM
@@ -494,11 +495,8 @@
         const right = document.createElement('div');
         right.className = 'flex items-center gap-2.5 text-xs text-slate-400 flex-wrap';
         right.innerHTML = `
-          <span class="hidden sm:inline">和值:<strong class="text-slate-200 font-mono-num ml-0.5">${item.metrics.sum}</strong></span>
-          <span class="hidden md:inline">AC:<strong class="text-amber-400 font-mono-num ml-0.5">${item.metrics.acVal}</strong></span>
-          <span class="hidden lg:inline text-slate-400">${item.metrics.hotColdStr}</span>
-          <span class="hidden xl:inline text-emerald-400/90">${item.metrics.markovDetail}</span>
-          <button data-idx="${idx}" class="btn-copy-single-row text-rose-400 hover:text-rose-300 px-2.5 py-1 rounded bg-slate-900 border border-slate-800 hover:border-rose-500/40 transition-all">复制</button>
+          <span title="${item.metrics.markovDetail}">和值 <b>${item.metrics.sum}</b>　 AC <b>${item.metrics.acVal}</b></span>
+          <button data-idx="${idx}" class="btn-copy-single-row link" aria-label="复制第${idx+1}注">复制</button>
         `;
 
         row.appendChild(left);
@@ -644,7 +642,7 @@
         tbody.appendChild(tr);
       });
 
-      document.getElementById('table-pagination-info').textContent = `显示 ${start + 1} 至 ${Math.min(start + pageSize, total)} 条，共 ${total} 条`;
+      document.getElementById('table-pagination-info').textContent = !total ? '没有匹配记录' : `显示 ${start + 1} 至 ${Math.min(start + pageSize, total)} 条，共 ${total} 条`;
       document.getElementById('btn-page-prev').disabled = currentPage <= 1;
       document.getElementById('btn-page-next').disabled = currentPage >= totalPages;
     }
@@ -698,10 +696,9 @@
 
       function switchTab(activeBtn, activeView) {
         [tabBtnGen, tabBtnTrends, tabBtnCompare, tabBtnManager].forEach(b => {
-          b.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white flex items-center gap-1.5';
+          b.setAttribute('aria-current',String(b===activeBtn));
         });
-        activeBtn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all bg-rose-600 text-white shadow-sm flex items-center gap-1.5';
-
+        window.scrollTo(0,0);
         [viewGen, viewTrends, viewCompare, viewManager].forEach(v => v.classList.add('hidden'));
         activeView.classList.remove('hidden');
       }
@@ -754,12 +751,12 @@
           const b = item.back.map(n => String(n).padStart(2, '0')).join(' ');
           return `第${i+1}注：前区 [${f}] + 后区 [${b}] (和值${item.metrics.sum} | AC=${item.metrics.acVal} | ${item.metrics.hotColdStr})`;
         });
-        copyTextToClipboard(lines.join('\n'), '已复制全部 5 注正交分散方案到剪贴板！');
+        copyTextToClipboard(lines.join('\n'), '已复制全部号码');
       });
 
       // Copy AI prompt template
       document.getElementById('btn-copy-prompt').addEventListener('click', () => {
-        const pText = document.getElementById('ai-prompt-box').innerText;
+        const pText = document.getElementById('ai-prompt-box').textContent;
         copyTextToClipboard(pText, '已复制 AI 接管提示词模版！');
       });
 
@@ -791,7 +788,8 @@
 
       // Reset to Default 100 Official Draws
       document.getElementById('btn-reset-default').addEventListener('click', () => {
-        saveDraws(JSON.parse(JSON.stringify(DEFAULT_DRAWS)));
+        if (confirm('恢复内置数据会覆盖当前开奖样本，继续吗？')) saveDraws(JSON.parse(JSON.stringify(DEFAULT_DRAWS)));
+        else return;
         const newDraw = generateOptimalDraw();
         renderSelectedDraw(newDraw);
         renderBatchFive();
