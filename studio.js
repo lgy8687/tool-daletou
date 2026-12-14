@@ -28,3 +28,64 @@ function renderOverview(history) {
     <text x="32" y="100">${points[0].issue}</text><text x="316" text-anchor="end" y="100">${points.at(-1).issue}</text>
   </svg>`;
 }
+
+
+// 逐页读取官方数据，直到与内置历史衔接；完整核验后才写入浏览器。
+document.getElementById('update-draws').addEventListener('click', async (event) => {
+  const button = event.currentTarget;
+  const updateStatus = document.getElementById('update-status');
+  updateStatus.textContent = '正在查询官方开奖…';
+  button.disabled = true;
+  button.textContent = '正在检查…';
+  try {
+    const archiveResponse = await fetch('大乐透官方全部历史.json');
+    if (!archiveResponse.ok) throw new Error('历史数据读取失败');
+    const archive = await archiveResponse.json();
+    if (!Array.isArray(archive) || !archive.length) throw new Error('历史数据格式错误');
+    const boundary = Math.max(...archive.map(d => Number(d.issue)));
+    const currentHistory = await window.getDrawHistory();
+    const known = new Set(currentHistory.map(d => String(d.issue)));
+    const incoming = [];
+    let linked = false;
+    let previous = Infinity;
+    for (let page = 1; page <= 100; page++) {
+      const url = new URL('https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry');
+      url.search = new URLSearchParams({gameNo:'85', provinceId:'0', pageSize:'100', isVerify:'1', pageNo:String(page)});
+      const response = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(15000)});
+      if (!response.ok) throw new Error('官网暂时无法访问');
+      const payload = await response.json();
+      const list = payload?.value?.list;
+      if (!payload.success || !Array.isArray(list) || !list.length) throw new Error('官网数据为空或格式错误');
+      for (const row of list) {
+        const issue = String(row.lotteryDrawNum || '');
+        const date = String(row.lotteryDrawTime || '');
+        const nums = String(row.lotteryDrawResult || '').trim().split(/\s+/).map(Number);
+        if (!/^\d{5}$/.test(issue) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || nums.length !== 7 || nums.slice(0,5).some(n=>!Number.isInteger(n)||n<1||n>35) || nums.slice(5).some(n=>!Number.isInteger(n)||n<1||n>12) || new Set(nums.slice(0,5)).size!==5 || new Set(nums.slice(5)).size!==2 || Number(issue)>=previous) throw new Error('官网数据异常，请稍后重试');
+        previous = Number(issue);
+        if (previous <= boundary) { linked = true; break; }
+        incoming.push({issue,date,front:nums.slice(0,5).sort((a,b)=>a-b),back:nums.slice(5).sort((a,b)=>a-b)});
+      }
+      if (linked) break;
+    }
+    if (!linked) throw new Error('未能与已有历史数据衔接');
+    const added = incoming.filter(d=>!known.has(d.issue)).length;
+    const previousSaved = JSON.parse(localStorage.getItem('dlt_official_updates_v1') || '[]');
+    if (!Array.isArray(previousSaved)) throw new Error('本机更新记录格式异常');
+    const merged = new Map(previousSaved.map(d=>[String(d.issue),d]));
+    incoming.forEach(d=>merged.set(d.issue,d));
+    localStorage.setItem('dlt_official_updates_v1', JSON.stringify([...merged.values()]));
+    const recent = [...new Map([...currentHistory,...incoming].map(d=>[String(d.issue),d])).values()].sort((a,b)=>Number(b.issue)-Number(a.issue)).slice(0,100);
+    saveDraws(recent);
+    await loadTrendHistory('100');
+    await window.refreshDataComparison();
+    const latest = recent[0].issue;
+    updateStatus.textContent = added ? `更新成功，补充 ${added} 期，最新第 ${latest} 期` : `已经是最新，当前第 ${latest} 期`;
+    showToast(updateStatus.textContent);
+  } catch (error) {
+    updateStatus.textContent = `更新失败：${error.message}，请稍后重试`;
+    showToast(updateStatus.textContent, 'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = '检查更新';
+  }
+});

@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>大乐透 · 选号与历史数据</title>
 
-  <link rel="stylesheet" href="数据对比.css?v=1215b">
-  <link rel="stylesheet" href="studio.css?v=1215b">
+  <link rel="stylesheet" href="数据对比.css?v=20261215-update1">
+  <link rel="stylesheet" href="studio.css?v=20261215-update1">
 </head>
 <body>
 <div id="toast-container" role="status"></div>
 <header><div class="wrap mast">
   <h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#eb3c34"/><g fill="white" transform="rotate(-15 20 20)"><circle cx="14" cy="14" r="4"/><circle cx="26" cy="14" r="4"/><circle cx="14" cy="26" r="4"/><path d="M26 19q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7"/></g></svg>大乐透</h1>
   <nav><button id="tab-btn-generator" class="tab-btn" aria-current="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z M15 6v2m0 3v2m0 3v2"/></svg>选号算法</button><button id="tab-btn-trends" class="tab-btn" aria-current="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8"/></svg>历史与冷热</button><button id="tab-btn-compare" class="tab-btn" aria-current="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h10M4 11h7M4 17h5M13 16l3 3 6-7"/></svg>守号比对</button><button id="tab-btn-manager" class="tab-btn" aria-current="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0"/></svg>数据管理</button></nav>
-  <div class="issue">收录至 <b id="header-latest-issue"></b></div>
+  <div class="issue">收录至 <b id="header-latest-issue"></b> <button id="update-draws" type="button">检查更新</button></div>
 </div></header>
 <main class="wrap">
+<p id="update-status" role="status" class="update-status"></p>
 <section id="view-generator">
   <article class="ticket panel">
     <svg class="wave" viewBox="0 0 500 160" aria-hidden="true"><path d="M0 125 Q140 160 250 70 T510 -35"/><path d="M0 128 Q140 156 250 73 T510 -32"/><path d="M0 131 Q140 152 250 76 T510 -29"/><path d="M0 134 Q140 148 250 79 T510 -26"/><path d="M0 137 Q140 144 250 82 T510 -23"/><path d="M0 140 Q140 140 250 85 T510 -20"/><path d="M0 143 Q140 136 250 88 T510 -17"/><path d="M0 146 Q140 132 250 91 T510 -14"/><path d="M0 149 Q140 128 250 94 T510 -11"/><path d="M0 152 Q140 124 250 97 T510 -8"/><path d="M0 155 Q140 120 250 100 T510 -5"/><path d="M0 158 Q140 116 250 103 T510 -2"/><path d="M0 161 Q140 112 250 106 T510 1"/><path d="M0 164 Q140 108 250 109 T510 4"/><path d="M0 167 Q140 104 250 112 T510 7"/><path d="M0 170 Q140 100 250 115 T510 10"/><path d="M0 173 Q140 96 250 118 T510 13"/><path d="M0 176 Q140 92 250 121 T510 16"/><path d="M0 179 Q140 88 250 124 T510 19"/><path d="M0 182 Q140 84 250 127 T510 22"/><path d="M0 185 Q140 80 250 130 T510 25"/><path d="M0 188 Q140 76 250 133 T510 28"/><path d="M0 191 Q140 72 250 136 T510 31"/><path d="M0 194 Q140 68 250 139 T510 34"/><path d="M0 197 Q140 64 250 142 T510 37"/><path d="M0 200 Q140 60 250 145 T510 40"/><path d="M0 203 Q140 56 250 148 T510 43"/><path d="M0 206 Q140 52 250 151 T510 46"/></svg>
@@ -107,7 +108,7 @@
           <label><input type="checkbox" data-metric="back2"><span><strong>后区中2个</strong><small>所选后区包含开奖号码</small></span></label>
           <label><input type="checkbox" data-metric="last"><span><strong>最新一期比对</strong><small>看最近一期命中了几个</small></span></label>
         </div></section>
-        <section class="compare-panel" aria-labelledby="compare-results-title"><div class="compare-panel-top"><div><span class="compare-step">03</span><h3 id="compare-results-title">对比结果</h3></div></div><p class="compare-result-status" id="compare-status" role="status">填写号码后，结果会自动显示。</p><div id="compare-results"></div><p class="compare-note">前区3个、4个、5个分别按恰好命中数统计。复式按所选号码包含开奖号码来比对；开奖以官方结果为准。数据不会自动更新。</p></section>
+        <section class="compare-panel" aria-labelledby="compare-results-title"><div class="compare-panel-top"><div><span class="compare-step">03</span><h3 id="compare-results-title">对比结果</h3></div></div><p class="compare-result-status" id="compare-status" role="status">填写号码后，结果会自动显示。</p><div id="compare-results"></div><p class="compare-note">前区3个、4个、5个分别按恰好命中数统计。复式按所选号码包含开奖号码来比对；开奖以官方结果为准。点击顶部“检查更新”可补充新期数。</p></section>
       </div>
     </section>
 
@@ -115,7 +116,7 @@
 <footer>开奖以官方公布为准，数据需手动更新。选号仅供参考，不能提高中奖概率，请理性购彩。</footer>
 </main>
 <script src="历史期数.js"></script>
-<script src="函数代码.js?v=1215b"></script>
-<script src="数据对比.js?v=1215b"></script>
-<script src="studio.js?v=1215b"></script>
+<script src="函数代码.js?v=20261215-update1"></script>
+<script src="数据对比.js?v=20261215-update1"></script>
+<script src="studio.js?v=20261215-update1"></script>
 </body></html>

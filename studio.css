@@ -214,3 +214,7 @@ textarea,pre{font:13px/1.6 monospace;background:#f7f8fa;padding:15px;border-radi
 .three .px-2{padding:7px 1px;font-size:clamp(11px,1.05vw,13px)}
 @media(max-width:650px){.three .px-2{font-size:12px}}
 @media(min-width:490px) and (max-width:650px){#five-rows-list div{gap:6px}}
+
+.update-status:not(:empty){margin:-14px 0 16px;color:#526176;font-size:13px}
+#update-draws{padding:6px 9px;color:#c7352d;font-size:12px;white-space:nowrap}
+@media(max-width:380px){.issue{gap:3px;font-size:11px} #update-draws{padding:5px;font-size:11px}}
