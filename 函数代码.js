@@ -365,22 +365,21 @@
       const total = currentDraws.length;
       const latest = currentDraws[0] || { issue: "无", date: "-", front: [], back: [] };
 
-      document.getElementById('header-sample-count').textContent = total;
+      rangeRequest++;
+      trendHistory = null;
       document.getElementById('header-latest-issue').textContent = `第 ${latest.issue} 期`;
       document.getElementById('label-active-window').textContent = total;
       const heroIssueTag = document.getElementById('hero-latest-issue-tag');
       if (heroIssueTag) heroIssueTag.textContent = latest.issue;
       document.querySelectorAll('.active-window-span').forEach(el => el.textContent = total);
-      const trendIssueEl = document.getElementById('trend-latest-issue-num');
-      if (trendIssueEl) trendIssueEl.textContent = latest.issue;
+
 
       const jsonArea = document.getElementById('raw-json-textarea');
       if (jsonArea) {
         jsonArea.value = JSON.stringify(currentDraws, null, 2);
       }
 
-      renderTrends();
-      renderHistoryTable();
+      applyRange("100");
       window.renderOverview?.(currentDraws);
     }
 
@@ -518,14 +517,47 @@
       });
     }
 
+    let trendDraws = [], trendHistory = null, rangeRequest = 0;
+    function applyRange(range) {
+      const history = trendHistory || currentDraws;
+      trendDraws = range === 'all' ? history : history.slice(0, Number(range));
+      document.querySelectorAll('[data-range]').forEach(button=>{
+        button.setAttribute('aria-pressed', String(button.dataset.range === range));
+      });
+      const latest = trendDraws[0]?.issue || '—';
+      document.getElementById('trend-latest-issue-num').textContent = latest;
+      const status = document.getElementById('trend-summary');
+      status.textContent = (range === 'all' ? '全部' : '最近') + ' ' + trendDraws.length +
+        ' 期 · 第 ' + (trendDraws.at(-1)?.issue || '—') + ' 期至第 ' + latest + ' 期';
+      currentPage = 1;
+      document.getElementById('search-issue-input').value = '';
+      renderTrends();
+      renderHistoryTable();
+    }
+    async function loadTrendHistory(range = '100') {
+      const request = ++rangeRequest;
+      const status = document.getElementById('trend-summary');
+      status.textContent = '正在读取历史数据…';
+      try {
+        const history = await window.getDrawHistory();
+        if (request !== rangeRequest) return;
+        trendHistory = history.reverse();
+        applyRange(range);
+      } catch(error) {
+        if (request !== rangeRequest) return;
+        applyRange('100');
+        status.textContent += ' · 完整历史读取失败，点击期数重试';
+      }
+    }
+
     // Render Trends & Frequencies
     function renderTrends() {
-      const profile = buildHistoricalProfile();
+      const profile = buildHistoricalProfile(trendDraws);
       const { countsF, lastSeenF } = profile;
 
       const frontStats = [];
       for (let i = 1; i <= 35; i++) {
-        frontStats.push({ num: i, count: countsF[i], missed: lastSeenF[i] === -1 ? currentDraws.length : lastSeenF[i] });
+        frontStats.push({ num: i, count: countsF[i], missed: lastSeenF[i] === -1 ? trendDraws.length : lastSeenF[i] });
       }
 
       // Top 6 Hot
@@ -553,8 +585,8 @@
       // Latest Anchor Balls
       const anchorContainer = document.getElementById('latest-anchor-balls');
       anchorContainer.innerHTML = '';
-      if (currentDraws.length > 0) {
-        const d = currentDraws[0];
+      if (trendDraws.length > 0) {
+        const d = trendDraws[0];
         d.front.forEach(n => {
           const b = document.createElement('span');
           b.className = 'ball-mini-red w-6 h-6 rounded-full text-white text-[11px] font-bold flex items-center justify-center font-mono-num';
@@ -580,19 +612,17 @@
 
       for (let i = 1; i <= 35; i++) {
         const c = countsF[i];
-        const heightPct = Math.max(12, Math.round((c / maxCount) * 100));
-        
-        let barColor = 'bg-slate-700 hover:bg-slate-600';
-        if (profile.hotSet.has(i)) barColor = 'bg-rose-500 hover:bg-rose-400';
-        else if (profile.warmSet.has(i)) barColor = 'bg-amber-500 hover:bg-amber-400';
-
+        const color = profile.hotSet.has(i) ? '#ed5246' : profile.warmSet.has(i) ? '#efb65b' : '#91b1e6';
+        const height = Math.round(136 * c / maxCount);
+        const label = String(i).padStart(2, '0');
         const col = document.createElement('div');
-        col.className = 'flex-1 flex flex-col items-center gap-1 group relative h-full justify-end';
+        col.title = label + ' 号 · 出现 ' + c + ' 次';
+        col.setAttribute('aria-label', col.title);
         col.innerHTML = `
-          <div class="text-[9px] text-slate-400 font-mono-num group-hover:text-white">${c}</div>
-          <div class="w-full ${barColor} rounded-t transition-all duration-300" style="height: ${heightPct}%;"></div>
-          <div class="text-[10px] text-slate-300 font-mono-num font-bold group-hover:text-amber-400">${String(i).padStart(2, '0')}</div>
-        `;
+          <svg viewBox="0 0 28 156" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="2" y="${156-height}" width="24" height="${height}" rx="3" fill="${color}"/>
+          </svg>
+          <span style="bottom:${height}px">${c}</span><b>${label}</b>`;
         barsContainer.appendChild(col);
       }
     }
@@ -601,8 +631,8 @@
     function renderHistoryTable() {
       const query = (document.getElementById('search-issue-input').value || '').trim();
       const filtered = query 
-        ? currentDraws.filter(d => d.issue.includes(query) || d.date.includes(query))
-        : currentDraws;
+        ? trendDraws.filter(d => String(d.issue).includes(query) || String(d.date).includes(query))
+        : trendDraws;
 
       const total = filtered.length;
       const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -706,8 +736,14 @@
       tabBtnGen.addEventListener('click', () => switchTab(tabBtnGen, viewGen));
       tabBtnTrends.addEventListener('click', () => {
         switchTab(tabBtnTrends, viewTrends);
-        renderTrends();
-        renderHistoryTable();
+        if (!trendHistory) loadTrendHistory();
+      });
+      document.querySelectorAll('[data-range]').forEach(button=>{
+        button.onclick=()=>{
+          const range=button.dataset.range;
+          if(trendHistory)applyRange(range);
+          else loadTrendHistory(range);
+        };
       });
       tabBtnCompare.addEventListener('click', () => {
         switchTab(tabBtnCompare, viewCompare);
@@ -857,6 +893,7 @@
       renderSelectedDraw(initial);
       renderBatchFive();
       updateUI();
+      if (location.hash === "#trends") tabBtnTrends.click();
     });
 
     // 独立回测入口：不写浏览器存储，不替换 currentDraws，不自动调参。

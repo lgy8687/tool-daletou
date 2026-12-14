@@ -82,11 +82,28 @@ footer{text-align:center;margin-top:24px;font-size:12px}
 .three .px-2{padding:6px 9px;background:#fff2ef;color:#bd3026;border-radius:7px}
 #top-cold-front span{background:#edf3ff;color:var(--blue)}
 .scroll{overflow:auto;margin:18px 0 4px}
-#freq-bars-container{display:flex;height:200px;min-width:760px;gap:6px;text-align:center;font-size:12px}
-#freq-bars-container>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
-#freq-bars-container .w-full{background:#91b1e6;border-radius:4px 4px 0 0}
-#freq-bars-container .bg-rose-500{background:#ed5246}
-#freq-bars-container .bg-amber-500{background:#efb65b}
+.range{display:flex;background:#eaeae8;gap:2px;border-radius:12px;padding:4px}
+.range button{background:none;border:none;font-size:14px;color:#515967;padding:8px 18px}
+.range button[aria-pressed=true]{background:white;color:var(--red);box-shadow:0 1px 4px #29263116}
+.range button:hover{color:var(--red)}
+#trend-summary{margin-top:-12px}
+#freq-bars-container{display:grid;grid-template-columns:repeat(35,minmax(0,1fr));gap:3px;margin:18px 0 36px;text-align:center;font:12px/18px Arial,sans-serif}
+#freq-bars-container>div{height:156px;position:relative;border-bottom:1px solid var(--line)}
+#freq-bars-container svg{display:block;width:100%;height:156px}
+#freq-bars-container span,#freq-bars-container b{position:absolute;left:0;width:100%}
+#freq-bars-container b{top:161px;font-weight:500;color:#515967}
+#freq-bars-container>div:hover{background:#f5f6f8;border-radius:5px}
+.chart-note{font-size:12px}
+@media(max-width:1040px){
+ #freq-bars-container{grid-template-columns:repeat(18,minmax(0,1fr));row-gap:44px}
+}
+@media(max-width:650px){
+ #freq-bars-container{grid-template-columns:repeat(12,minmax(0,1fr));font-size:clamp(10px,2.9vw,12px);gap:38px 1px}
+ .range{width:100%}
+ .range button{flex:1;padding:9px 0;font-size:13px}
+ #view-trends>.line{gap:12px}
+ #trend-summary{margin-top:-6px}
+}
 table{border-collapse:collapse;text-align:left;width:100%;font-size:14px;white-space:nowrap}
 td,th{padding:10px;border-bottom:1px solid var(--line)}
 th{background:var(--paper)}

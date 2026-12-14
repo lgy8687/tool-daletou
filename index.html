@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>大乐透 · 选号与历史数据</title>
 
-  <link rel="stylesheet" href="数据对比.css?v=1215">
-  <link rel="stylesheet" href="studio.css?v=1215">
+  <link rel="stylesheet" href="数据对比.css?v=1215b">
+  <link rel="stylesheet" href="studio.css?v=1215b">
 </head>
 <body>
 <div id="toast-container" role="status"></div>
@@ -43,13 +43,21 @@
   </aside>
 </section>
 <section id="view-trends" class="hidden">
-  <div class="line"><h2>历史与冷热</h2><span>最近 <b id="header-sample-count"></b> 期</span></div>
+  <div class="line"><h2>历史与冷热</h2><div class="range" role="group" aria-label="历史统计范围">
+    <button data-range="100" aria-pressed="true">100 期</button>
+    <button data-range="200" aria-pressed="false">200 期</button>
+    <button data-range="300" aria-pressed="false">300 期</button>
+    <button data-range="400" aria-pressed="false">400 期</button>
+    <button data-range="all" aria-pressed="false">全部</button>
+  </div></div>
+  <p id="trend-summary" role="status"></p>
   <div class="three">
     <article class="panel"><h3>前区高频号码</h3><div id="top-hot-front"></div></article>
     <article class="panel"><h3>前区遗漏最久</h3><div id="top-cold-front"></div></article>
     <article class="panel"><h3>第 <span id="trend-latest-issue-num"></span> 期开奖</h3><div id="latest-anchor-balls"></div></article>
   </div>
-  <article class="panel"><div class="line"><h3>前区出现次数</h3><small class="legend"><span>热号</span><span>温号</span><span>冷号</span></small></div><div class="scroll"><div id="freq-bars-container"></div></div></article>
+  <article class="panel"><div class="line"><h3>前区出现次数</h3><small class="legend"><span>热号</span><span>温号</span><span>冷号</span></small></div><div id="freq-bars-container"></div>
+    <p class="chart-note">柱顶为出现次数，下方为前区号码。按频次从高到低分为热号 12 个、温号 13 个、冷号 10 个。次数相同时，最近开出的排在前面。</p></article>
   <article class="panel"><div class="line"><h3>开奖记录</h3><input id="search-issue-input" type="search" aria-label="查询开奖记录" placeholder="搜索期号或日期"></div>
     <div class="scroll"><table><thead><tr><th>期号</th><th>开奖日期</th><th>前区</th><th>后区</th><th>和值</th><th>奇偶比</th><th>AC 值</th></tr></thead><tbody id="history-table-body"></tbody></table></div>
     <div class="line"><small id="table-pagination-info"></small><div class="actions"><button id="btn-page-prev">上一页</button><button id="btn-page-next">下一页</button></div></div>
@@ -107,7 +115,7 @@
 <footer>开奖以官方公布为准，数据需手动更新。选号仅供参考，不能提高中奖概率，请理性购彩。</footer>
 </main>
 <script src="历史期数.js"></script>
-<script src="函数代码.js?v=1215"></script>
-<script src="数据对比.js?v=1215"></script>
-<script src="studio.js?v=1215"></script>
+<script src="函数代码.js?v=1215b"></script>
+<script src="数据对比.js?v=1215b"></script>
+<script src="studio.js?v=1215b"></script>
 </body></html>
