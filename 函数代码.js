@@ -115,22 +115,18 @@
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      toast.className = `px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium text-white flex items-center gap-2 transform transition-all duration-300 pointer-events-auto ${
-        type === 'success' ? 'bg-emerald-600 border border-emerald-500' :
-        type === 'error' ? 'bg-rose-600 border border-rose-500' : 'bg-indigo-600 border border-indigo-500'
-      }`;
-      toast.innerHTML = `
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span>${message}</span>
-      `;
+      const variant = type === 'error' ? 'toast-error' : type === 'info' ? 'toast-info' : 'toast-success';
+      toast.className = variant;
+      toast.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>`;
+      const label = document.createElement('span');
+      label.textContent = message;
+      toast.appendChild(label);
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(-10px)';
         setTimeout(() => toast.remove(), 300);
-      }, 1800);
+      }, 2200);
     }
 
     // LocalStorage helper (using v3 key to load authentic 100 draws cleanly)
@@ -824,12 +820,19 @@
 
       // Reset to Default 100 Official Draws
       document.getElementById('btn-reset-default').addEventListener('click', () => {
-        if (confirm('恢复内置数据会覆盖当前开奖样本，继续吗？')) saveDraws(JSON.parse(JSON.stringify(DEFAULT_DRAWS)));
-        else return;
+        if (!confirm('恢复内置数据会清除本机已录入与检查更新缓存，继续吗？')) return;
+        try {
+          localStorage.removeItem('dlt_official_updates_v1');
+        } catch (e) {
+          console.warn('LocalStorage remove error:', e);
+        }
+        saveDraws(JSON.parse(JSON.stringify(DEFAULT_DRAWS)));
         const newDraw = generateOptimalDraw();
         renderSelectedDraw(newDraw);
         renderBatchFive();
-        showToast('已重置为网页内置的最近100期数据！', 'info');
+        if (typeof loadTrendHistory === 'function') loadTrendHistory('100');
+        if (typeof window.refreshDataComparison === 'function') window.refreshDataComparison();
+        showToast('已重置为仓库内置的最近100期数据！', 'info');
       });
 
       // Form: Add New Issue (FIFO Sliding Window with Deduplication & Auto-Sort)

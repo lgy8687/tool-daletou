@@ -38,7 +38,13 @@ document.getElementById('update-draws').addEventListener('click', async (event) 
   button.disabled = true;
   button.textContent = '正在检查…';
   try {
-    const archiveResponse = await fetch('大乐透官方全部历史.json');
+    let archiveResponse;
+    try {
+      archiveResponse = await fetch('大乐透官方全部历史.json');
+    } catch (e) {
+      if (location.protocol === 'file:') throw new Error('当前为本地文件直接打开，浏览器限制读取本地 JSON，请通过在线网址或本地服务器打开');
+      throw e;
+    }
     if (!archiveResponse.ok) throw new Error('历史数据读取失败');
     const archive = await archiveResponse.json();
     if (!Array.isArray(archive) || !archive.length) throw new Error('历史数据格式错误');

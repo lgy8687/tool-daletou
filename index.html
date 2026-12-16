@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>大乐透 · 选号与历史数据</title>
 
-  <link rel="stylesheet" href="数据对比.css?v=20261215-update1">
-  <link rel="stylesheet" href="studio.css?v=20261215-update1">
+  <link rel="stylesheet" href="数据对比.css?v=20261217-update2">
+  <link rel="stylesheet" href="studio.css?v=20261217-update2">
 </head>
 <body>
 <div id="toast-container" role="status"></div>
@@ -37,7 +37,7 @@
   <article id="batch-results-container" class="panel">
     <div class="line"><h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z M15 6v2m0 3v2m0 3v2"/></svg>五注选号</h3><button id="btn-generate-five" class="link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>换五注</button></div>
     <div id="five-rows-list"></div>
-    <div class="line batchfoot"><small id="batch-coverage-badge"></small><button id="btn-copy-all-five" class="link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>复制全部</button></div>
+    <div class="line batchfoot"><small id="batch-coverage-badge"></small><div class="actions"><button id="check-five" class="link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h10M4 11h7M4 17h5M13 16l3 3 6-7"/></svg>全部比对</button><button id="btn-copy-all-five" class="link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>复制全部</button></div></div>
   </article>
   <aside class="panel stats"><h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20v-8m5 8V4m6 16V9m5 11V6"/></svg>单注分析</h3><dl><div><dt>前区三区比</dt><dd id="metric-zone"></dd></div><div><dt>奇偶与质数</dt><dd id="metric-parity"></dd></div><div><dt>前区和值</dt><dd id="metric-sum"></dd></div><div><dt>同尾与跨度</dt><dd id="metric-tail"></dd></div><div><dt>后区分布</dt><dd id="metric-back"></dd></div><div><dt>AC 与冷热</dt><dd id="metric-markov"></dd></div></dl>
     <p id="desc-markov"></p><p>参考最近 <span id="label-active-window"></span> 期数据</p>
@@ -76,7 +76,7 @@
     </form>
   </article>
   <article class="panel"><div class="line"><h3>AI 查询助手</h3><button id="btn-copy-prompt">复制提示词</button></div><p>把提示词发给能联网的 AI，核对官方开奖后，将返回的数据粘贴到下方。</p>
-    <details><summary>查看提示词</summary><pre id="ai-prompt-box" class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap leading-relaxed">
+    <details><summary>查看提示词</summary><pre id="ai-prompt-box">
 请帮我联网查询中国体育彩票“超级大乐透”最新一期的官方开奖结果（可参考东方财富网 caipiao.eastmoney.com/Result/History/dlt 或中国体彩网），并严格按以下 JSON 格式输出最新一期数据（只输出 JSON 代码块即可，系统会自动将其推入100期循环池顶部并淘汰最老一期）：
 
 {
@@ -93,14 +93,15 @@
     <div class="line"><button id="btn-reset-default">恢复内置数据</button><button class="primary" id="btn-save-raw-json">保存并应用</button></div>
   </article>
 </section>
-    <section id="view-compare" class="hidden space-y-6">
+    <section id="view-compare" class="hidden">
       <div class="compare-app">
         <div class="compare-heading"><div><h2>守号比对</h2></div><div class="compare-header-count" id="compare-dataset-status" role="status">等待加载历史数据</div></div>
-        <section class="compare-panel" aria-labelledby="compare-input-title"><div class="compare-panel-top"><div><span class="compare-step">01</span><h3 id="compare-input-title">填写号码</h3></div><button type="button" class="compare-text-button" id="compare-clear">清空号码</button></div>
-          <div class="compare-presets" id="compare-presets"><span>常用号码</span><button type="button" id="compare-preset-own">我的守号 · 填入两组</button><span id="compare-saved-presets" class="compare-saved-presets"></span></div><p class="compare-preset-hint" id="compare-active-hint">每个名称保存当前所有号码组，点名称后一起调出；仅保存在当前浏览器。</p>
+        <section class="compare-panel" aria-labelledby="compare-input-title"><div class="compare-panel-top"><div><span class="compare-step">01</span><h3 id="compare-input-title">填写号码</h3></div><div class="compare-top-actions"><button type="button" class="compare-text-button" id="compare-export-saved">导出守号</button><button type="button" class="compare-text-button" id="compare-import-saved">导入守号</button><input type="file" id="compare-import-file" accept=".json,application/json" hidden><button type="button" class="compare-text-button" id="compare-clear">清空号码</button></div></div>
+          <div class="compare-presets" id="compare-presets"><span>常用号码</span><button type="button" id="compare-preset-own">示例号码 · 填入两组</button><span id="compare-saved-presets" class="compare-saved-presets"></span></div><p class="compare-preset-hint" id="compare-active-hint">每个名称保存当前所有号码组，点名称后一起调出；仅保存在当前浏览器，支持导出备份。</p>
           <div id="compare-groups"></div><div class="compare-save-row"><button type="button" id="compare-add-group" class="compare-add-group">＋ 再加一组</button><button type="button" id="compare-save-set" class="compare-save-set">保存全部号码</button></div><p class="compare-hint" id="compare-input-message" aria-live="polite">每格输入两位数字后自动跳到下一格，例如 01、09、12。点 + 增加号码格。</p>
         </section>
         <section class="compare-panel" aria-labelledby="compare-options-title"><div class="compare-panel-top"><div><span class="compare-step">02</span><h3 id="compare-options-title">选择对比内容</h3></div></div><div class="compare-options">
+          <label><input type="checkbox" data-metric="prizes" checked><span><strong>大乐透奖级汇总</strong><small>按现行 1～9 等奖统计中奖期数</small></span></label>
           <label><input type="checkbox" data-metric="jackpot" checked><span><strong>完整号码开出过</strong><small>前区和后区全部对上</small></span></label>
           <label><input type="checkbox" data-metric="front5" checked><span><strong>前区中5个</strong><small>前区有5个号码相同</small></span></label>
           <label><input type="checkbox" data-metric="front4" checked><span><strong>前区中4个</strong><small>前区恰好4个号码相同</small></span></label>
@@ -108,15 +109,15 @@
           <label><input type="checkbox" data-metric="back2"><span><strong>后区中2个</strong><small>所选后区包含开奖号码</small></span></label>
           <label><input type="checkbox" data-metric="last"><span><strong>最新一期比对</strong><small>看最近一期命中了几个</small></span></label>
         </div></section>
-        <section class="compare-panel" aria-labelledby="compare-results-title"><div class="compare-panel-top"><div><span class="compare-step">03</span><h3 id="compare-results-title">对比结果</h3></div></div><p class="compare-result-status" id="compare-status" role="status">填写号码后，结果会自动显示。</p><div id="compare-results"></div><p class="compare-note">前区3个、4个、5个分别按恰好命中数统计。复式按所选号码包含开奖号码来比对；开奖以官方结果为准。点击顶部“检查更新”可补充新期数。</p></section>
+        <section class="compare-panel" aria-labelledby="compare-results-title"><div class="compare-panel-top"><div><span class="compare-step">03</span><h3 id="compare-results-title">对比结果</h3></div></div><p class="compare-result-status" id="compare-status" role="status">填写号码后，结果会自动显示。</p><div id="compare-results"></div><p class="compare-note">奖级汇总按每期最高命中奖级（现行 1～9 等奖规则）统计；前区3/4/5个按恰好命中数统计。复式按所选号码包含开奖号码比对，开奖以中国体育彩票官方结果为准。</p></section>
       </div>
     </section>
 
 
-<footer>开奖以官方公布为准，数据需手动更新。选号仅供参考，不能提高中奖概率，请理性购彩。</footer>
+<footer>开奖以中国体育彩票官方公布为准，仓库每周一/三/六自动同步，也可点击顶部「检查更新」实时拉取。选号仅供参考，不能提高中奖概率，请理性购彩。</footer>
 </main>
-<script src="历史期数.js"></script>
-<script src="函数代码.js?v=20261215-update1"></script>
-<script src="数据对比.js?v=20261215-update1"></script>
-<script src="studio.js?v=20261215-update1"></script>
+<script src="历史期数.js?v=20261217-update2"></script>
+<script src="函数代码.js?v=20261217-update2"></script>
+<script src="数据对比.js?v=20261217-update2"></script>
+<script src="studio.js?v=20261217-update2"></script>
 </body></html>

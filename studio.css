@@ -75,7 +75,10 @@ dd{font-weight:600}
 .stats p+p:before{content:" · "}
 footer{text-align:center;margin-top:24px;font-size:12px}
 #toast-container{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);z-index:10;pointer-events:none;width:max-content;max-width:92%}
-#toast-container>div{color:white;background:#222632;padding:10px 18px;border-radius:12px;margin-top:5px;transition:opacity .3s;font-size:14px}
+#toast-container>div{color:white;background:#222632;padding:10px 18px;border-radius:12px;margin-top:5px;transition:opacity .3s,transform .3s;font-size:14px;box-shadow:0 8px 24px rgba(15,23,42,.22)}
+#toast-container>div.toast-success{background:#15803d}
+#toast-container>div.toast-error{background:#b91c1c}
+#toast-container>div.toast-info{background:#1d4ed8}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .three h3{margin-bottom:18px}
 #top-hot-front,#top-cold-front{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
