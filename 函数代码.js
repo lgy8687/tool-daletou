@@ -518,20 +518,6 @@
           left.appendChild(b);
         });
 
-        const meta = document.createElement('div');
-        meta.className = 'multi-ticket-meta';
-
-        const copyBtn = document.createElement('button');
-        copyBtn.type = 'button';
-        copyBtn.className = 'link';
-        copyBtn.textContent = '复制';
-        copyBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const txt = `${item.front.map(x => String(x).padStart(2, '0')).join(' ')} + ${item.back.map(x => String(x).padStart(2, '0')).join(' ')}`;
-          copyTextToClipboard(txt, `已复制第 ${idx + 1} 组号码`);
-        });
-        meta.appendChild(copyBtn);
-
         row.addEventListener('click', () => {
           multiBox.querySelectorAll('.multi-ticket-row').forEach(r => r.classList.remove('active'));
           row.classList.add('active');
@@ -539,7 +525,7 @@
           renderSelectionMetrics(item);
         });
 
-        row.append(left, meta);
+        row.appendChild(left);
         multiBox.appendChild(row);
       });
 
@@ -609,62 +595,36 @@
 
       list.forEach((item, idx) => {
         const row = document.createElement('div');
-        row.className = 'p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 flex flex-wrap items-center justify-between gap-3 hover:border-slate-700 transition-all';
-        
+        row.className = 'multi-ticket-row';
         const left = document.createElement('div');
-        left.className = 'flex items-center gap-2 sm:gap-3 flex-wrap';
-
+        left.className = 'multi-ticket-left';
         const badge = document.createElement('span');
-        badge.className = 'w-6 h-6 rounded-full bg-slate-800 text-slate-300 font-bold text-xs flex items-center justify-center font-mono-num';
-        badge.textContent = idx + 1;
+        badge.className = 'multi-ticket-idx';
+        badge.textContent = String(idx + 1).padStart(2, '0');
         left.appendChild(badge);
-
-        const ballsBox = document.createElement('div');
-        ballsBox.className = 'flex items-center gap-1.5 font-mono-num';
-
-        item.front.forEach(n => {
-          const b = document.createElement('span');
-          b.className = 'ball-mini-red w-7 h-7 rounded-full text-white font-bold text-xs flex items-center justify-center shadow-sm';
-          b.textContent = String(n).padStart(2, '0');
-          ballsBox.appendChild(b);
-        });
-
-        const sep = document.createElement('span');
-        sep.className = 'text-slate-600 font-bold px-1';
-        sep.textContent = '+';
-        ballsBox.appendChild(sep);
-
-        item.back.forEach(n => {
-          const b = document.createElement('span');
-          b.className = 'ball-mini-blue w-7 h-7 rounded-full text-white font-bold text-xs flex items-center justify-center shadow-sm';
-          b.textContent = String(n).padStart(2, '0');
-          ballsBox.appendChild(b);
-        });
-        left.appendChild(ballsBox);
-
-        const right = document.createElement('div');
-        right.className = 'flex items-center gap-2.5 text-xs text-slate-400 flex-wrap';
-        right.innerHTML = `
-          <button data-idx="${idx}" class="btn-copy-single-row link" aria-label="复制第${idx+1}注">复制</button>
-        `;
-
+        for (const num of item.front) {
+          const ball = document.createElement('span');
+          ball.className = 'ball-mini-red';
+          ball.textContent = String(num).padStart(2, '0');
+          left.appendChild(ball);
+        }
+        const plus = document.createElement('span');
+        plus.className = 'multi-ticket-plus';
+        plus.textContent = '+';
+        left.appendChild(plus);
+        for (const num of item.back) {
+          const ball = document.createElement('span');
+          ball.className = 'ball-mini-blue';
+          ball.textContent = String(num).padStart(2, '0');
+          left.appendChild(ball);
+        }
         row.appendChild(left);
-        row.appendChild(right);
         container.appendChild(row);
       });
 
       if (list.length < target) showToast(`只生成 ${list.length} 组，未能生成全部 ${target} 组，请重试。`, 'error');
 
-      document.querySelectorAll('.btn-copy-single-row').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const idx = parseInt(e.target.getAttribute('data-idx'));
-          const target = fiveBatchList[idx];
-          if (target) {
-            const txt = `${target.front.map(n=>String(n).padStart(2,'0')).join(' ')} + ${target.back.map(n=>String(n).padStart(2,'0')).join(' ')}`;
-            copyTextToClipboard(txt, `已复制第 ${idx+1} 注方案`);
-          }
-        });
-      });
+
     }
 
     let trendDraws = [], trendHistory = null, rangeRequest = 0;

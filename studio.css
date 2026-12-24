@@ -253,3 +253,17 @@ textarea,pre{font:13px/1.6 monospace;background:#f7f8fa;padding:15px;border-radi
 .multi-ticket-left .ball-mini-red,.multi-ticket-left .ball-mini-blue{color:#fff;box-shadow:inset 0 -2px 0 #00000012,0 2px 4px #00000010}
 .multi-ticket-left .ball-mini-red{background:linear-gradient(145deg,#ff6b51,#ed372e 68%)}
 .multi-ticket-left .ball-mini-blue{background:linear-gradient(145deg,#5a9bff,#2663d8 68%)}
+/* 多注与单注使用相同的红蓝球，无单注复制按钮或卡片边框。 */
+#multi-balls-display .multi-ticket-row,#five-rows-list .multi-ticket-row{display:flex;justify-content:center;border:0;background:transparent;padding:5px 0;min-height:0;box-shadow:none}
+#multi-balls-display .multi-ticket-row:hover,#multi-balls-display .multi-ticket-row.active{background:transparent}
+.multi-ticket-left,#five-rows-list .multi-ticket-left{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:clamp(4px,1.2vw,9px);width:100%;white-space:nowrap}
+.multi-ticket-left .ball-mini-red,.multi-ticket-left .ball-mini-blue,#five-rows-list .multi-ticket-left .ball-mini-red,#five-rows-list .multi-ticket-left .ball-mini-blue{display:grid;place-items:center;width:clamp(25px,6vw,45px);height:auto;aspect-ratio:1;font-size:clamp(12px,2.6vw,19px);color:#fff;flex-shrink:0}
+#five-rows-list .multi-ticket-left .ball-mini-red{background:linear-gradient(145deg,#ff6b51,#ed372e 68%)}
+#five-rows-list .multi-ticket-left .ball-mini-blue{background:linear-gradient(145deg,#5a9bff,#2663d8 68%)}
+#five-rows-list .multi-ticket-left .multi-ticket-idx,.multi-ticket-idx{display:inline-block;color:#9aa1ad;font:italic 700 12px Arial,sans-serif;min-width:18px;margin:0}
+.multi-ticket-plus{color:#999dab;font-weight:700}
+#multi-balls-display,#five-rows-list{gap:8px 14px}
+@media(max-width:365px){.multi-ticket-left,#five-rows-list .multi-ticket-left{gap:4px}.multi-ticket-left .ball-mini-red,.multi-ticket-left .ball-mini-blue,#five-rows-list .multi-ticket-left .ball-mini-red,#five-rows-list .multi-ticket-left .ball-mini-blue{width:25px;font-size:12px}}
+#five-rows-list>div>.multi-ticket-left{gap:clamp(4px,1.2vw,9px);justify-content:center}
+#five-rows-list>div>.multi-ticket-left .multi-ticket-plus{display:inline;color:#999dab;font-weight:700}
+#five-rows-list>div>div.multi-ticket-left:last-child{gap:clamp(4px,1.2vw,9px);justify-content:center}
