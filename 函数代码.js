@@ -406,13 +406,13 @@
       const seen = new Set();
       const keyOf = d => `${d.front.join(',')}|${d.back.join(',')}`;
       for (let i = 0; i < target; i++) {
-        let draw = generateOptimalDraw(list);
+        let draw = generateOptimalDraw(list, { rules: window.getValidatedRules?.() || {} });
         if (!draw) {
-          draw = generateOptimalDraw(list, { rules: { distinctBatchBack: false, maxFrontOverlap: 3 } });
+          draw = generateOptimalDraw(list, { rules: { ...(window.getValidatedRules?.() || {}), distinctBatchBack: false, maxFrontOverlap: 3 } });
         }
         if (!draw) {
           for (let retry = 0; retry < 12; retry++) {
-            const candidate = generateOptimalDraw([], { rules: { distinctBatchBack: false } });
+            const candidate = generateOptimalDraw([], { rules: { ...(window.getValidatedRules?.() || {}), distinctBatchBack: false } });
             if (candidate && !seen.has(keyOf(candidate))) {
               draw = candidate;
               break;
@@ -464,7 +464,7 @@
           multiBox.classList.add('hidden');
           multiBox.innerHTML = '';
         }
-        const draw = generateOptimalDraw();
+        const draw = generateOptimalDraw([], { rules: window.getValidatedRules?.() || {} });
         currentSelectionList = draw ? [draw] : [];
         renderSelectedDraw(draw);
         return currentSelectionList;

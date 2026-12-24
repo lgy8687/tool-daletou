@@ -267,3 +267,6 @@ textarea,pre{font:13px/1.6 monospace;background:#f7f8fa;padding:15px;border-radi
 #five-rows-list>div>.multi-ticket-left{gap:clamp(4px,1.2vw,9px);justify-content:center}
 #five-rows-list>div>.multi-ticket-left .multi-ticket-plus{display:inline;color:#999dab;font-weight:700}
 #five-rows-list>div>div.multi-ticket-left:last-child{gap:clamp(4px,1.2vw,9px);justify-content:center}
+.tuning-panel>p{margin:10px 0}.tuning-panel .tuning-actions{justify-content:flex-start}.tuning-panel .tuning-note{font-size:12px;color:#737b88}.tuning-panel label{font-size:13px;color:#64748b}.tuning-panel select{font-size:13px}
+
+.tuning-badge{display:block;text-align:center;margin-top:10px;color:#78808b;font-size:12px}

@@ -84,6 +84,7 @@ document.getElementById('update-draws').addEventListener('click', async (event) 
     saveDraws(recent);
     await loadTrendHistory('100');
     await window.refreshDataComparison();
+    window.autoTuner?.check();
     const latest = recent[0].issue;
     updateStatus.textContent = added ? `更新成功，补充 ${added} 期，最新第 ${latest} 期` : `已经是最新，当前第 ${latest} 期`;
     showToast(updateStatus.textContent);

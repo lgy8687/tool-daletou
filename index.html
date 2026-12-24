@@ -6,7 +6,7 @@
   <title>大乐透 · 选号与历史数据</title>
 
   <link rel="stylesheet" href="数据对比.css?v=20261224-update3">
-  <link rel="stylesheet" href="studio.css?v=balls20261224d">
+  <link rel="stylesheet" href="studio.css?v=auto20261224e">
 </head>
 <body>
 <div id="toast-container" role="status"></div>
@@ -41,7 +41,7 @@
     <div class="perforation"></div>
     <div class="actions"><button id="btn-generate-single" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span id="btn-generate-single-label">换一注</span><span class="hidden" id="spin-icon">…</span></button>
     <button id="btn-copy-result"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>复制号码</button><button id="check-one"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h10M4 11h7M4 17h5M13 16l3 3 6-7"/></svg>比对</button></div>
-    <small id="gen-status-text" hidden></small>
+    <small id="tuning-badge" class="tuning-badge">当前方法：原始方法</small><small id="gen-status-text" hidden></small>
   </article>
   <aside class="panel latest">
     <div class="line"><h3>最近收录</h3><button class="link" id="go-history">查看历史 →</button></div>
@@ -101,6 +101,13 @@
 </section>
 <section id="view-manager" class="hidden">
   <h2>数据管理</h2>
+  <article class="panel tuning-panel">
+    <div class="line"><div><h3>自动回测与参数验证</h3><p>用历史数据选候选条件，再用之后的新开奖独立验证。</p></div><label>选号方法 <select id="tuning-mode"><option value="auto">自动采用通过验证的方法</option><option value="original">原始方法</option></select></label></div>
+    <p id="tuning-status" role="status">正在检查验证进度…</p>
+    <p id="tuning-detail"></p>
+    <div class="actions tuning-actions"><button id="tuning-check" type="button">检查验证进度</button><button id="tuning-reset" type="button">恢复原始方法</button></div>
+    <p class="tuning-note">每轮预留 300 期新开奖。按每期五注至少中一注比较，不比较奖金或收益；未通过验证不采用新条件。仅使用网站内置及“检查更新”取得的官方数据验证；结果保存在当前浏览器，换设备需重新验证。回测结果无法保证未来中奖概率。</p>
+  </article>
   <article class="panel"><h3>录入开奖</h3><p>按期号自动去重，保留最近 100 期用于选号与走势。修改仅保存在当前浏览器。</p>
     <form id="add-issue-form">
       <label>期号<input id="input-issue" required pattern="[0-9]{5}" placeholder="五位期号"></label>
@@ -152,7 +159,8 @@
 <footer>开奖以中国体育彩票官方公布为准，点击顶部「检查更新」获取最新开奖。选号仅供参考，不能提高中奖概率，请理性购彩。</footer>
 </main>
 <script src="历史期数.js?v=20261224-update3"></script>
-<script src="函数代码.js?v=balls20261224d"></script>
-<script src="数据对比.js?v=pick20261224b"></script>
-<script src="studio.js?v=trend20261224a"></script>
+<script src="函数代码.js?v=auto20261224e"></script>
+<script src="数据对比.js?v=auto20261224e"></script>
+<script src="studio.js?v=auto20261224e"></script>
+<script src="自动验证.js?v=1"></script>
 </body></html>

@@ -30,13 +30,18 @@
   function createGroup(g){const wrap=document.createElement('div');wrap.className='compare-group';wrap.dataset.groupId=g;wrap.innerHTML=`<div class="compare-group-title"><span class="group-heading">第${g}组</span><span class="compare-group-actions"><button type="button" data-remove="${g}">删除本组</button></span></div><div class="compare-input-groups"><div class="compare-zone"><div class="compare-zone-label"><span class="compare-dot red"></span><strong>前区</strong><span>01—35，至少5个</span></div><div class="number-slots" id="compare-front-${g}"><button type="button" id="plus-front-${g}" class="slot-tool" aria-label="第${g}组增加前区号码">+</button><button type="button" id="minus-front-${g}" class="slot-tool slot-remove" aria-label="第${g}组减少前区号码">−</button></div></div><div class="compare-zone"><div class="compare-zone-label"><span class="compare-dot blue"></span><strong>后区</strong><span>01—12，至少2个</span></div><div class="number-slots" id="compare-back-${g}"><button type="button" id="plus-back-${g}" class="slot-tool" aria-label="第${g}组增加后区号码">+</button><button type="button" id="minus-back-${g}" class="slot-tool slot-remove" aria-label="第${g}组减少后区号码">−</button></div></div></div>`;$('compare-groups').append(wrap);activeId=g;updateGroupTitles();for(const zone of ['front','back']){setCount(g,zone,zone==='front'?5:2);$(`plus-${zone}-${g}`).onclick=()=>{setCount(g,zone,slots(g,zone).length+1);slots(g,zone).at(-1).focus();schedule()};$(`minus-${zone}-${g}`).onclick=()=>{setCount(g,zone,slots(g,zone).length-1);schedule()}}}
   function loadData(){if(!promise)promise=fetch('大乐透官方全部历史.json').then(r=>{if(!r.ok)throw Error('历史数据读取失败，请检查网络后重试');return r.json()}).then(d=>{if(!Array.isArray(d)||!d.length||!d.every(validDraw))throw Error('历史数据格式不正确');return d}).catch(e=>{promise=null;if(location.protocol==='file:')throw Error('当前为本地文件直接打开，浏览器限制读取本地 JSON，请通过在线网址或本地服务器打开');throw e});return promise}
   // 历史与冷热、守号比对共用同一份按期号去重的记录。
-  window.getDrawHistory=async()=>{
+  window.getOfficialDrawHistory=async()=>{
     const data=await loadData();
     const map=new Map(data.map(d=>[String(d.issue),d]));
-    let supplemental=[]; try { supplemental=JSON.parse(localStorage.getItem("dlt_official_updates_v1")||"[]"); } catch(e) {}
-    for(const d of [...(Array.isArray(supplemental)?supplemental:[]), ...currentDraws].filter(validDraw)){
-      if(!map.has(String(d.issue)))map.set(String(d.issue),d);
-    }
+    let supplemental=[]; try { supplemental=JSON.parse(localStorage.getItem("dlt_official_updates_v1")||"[]"); } catch(e) { throw new Error('官方更新记录无法读取'); }
+    if(!Array.isArray(supplemental)||!supplemental.every(validDraw)) throw new Error('官方更新记录格式异常');
+    for(const d of supplemental) if(!map.has(String(d.issue)))map.set(String(d.issue),d);
+    return [...map.values()].sort((a,b)=>Number(a.issue)-Number(b.issue));
+  };
+  window.getDrawHistory=async()=>{
+    const official=await window.getOfficialDrawHistory();
+    const map=new Map(official.map(d=>[String(d.issue),d]));
+    for(const d of currentDraws.filter(validDraw)) if(!map.has(String(d.issue)))map.set(String(d.issue),d);
     return [...map.values()].sort((a,b)=>Number(a.issue)-Number(b.issue));
   };
   function inputGroup(g){const f=slots(g,'front'),b=slots(g,'back'),all=[...f,...b];all.forEach(x=>x.classList.remove('invalid'));if(all.every(x=>!x.value))return {empty:true};if(all.some(x=>!x.value))return {incomplete:true};for(const group of [f,b]){let nums=group.map(x=>Number(x.value));if(new Set(nums).size!==nums.length){group.forEach(x=>{if(nums.filter(n=>n===Number(x.value)).length>1)x.classList.add('invalid')});return {error:`第${groupIds().indexOf(g)+1}组同一区号码不能重复。`}}if(group.some(x=>Number(x.value)<1||Number(x.value)>(x.dataset.zone==='front'?35:12)))return {error:`第${groupIds().indexOf(g)+1}组号码超出范围。`}}return {front:f.map(x=>Number(x.value)),back:b.map(x=>Number(x.value))}}
