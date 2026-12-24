@@ -5,6 +5,7 @@
     // Global App State
     let currentDraws = [];
     let currentSelection = null;
+    let currentSelectionList = [];
     let fiveBatchList = [];
     let currentPage = 1;
     const pageSize = 12;
@@ -379,19 +380,182 @@
       window.renderOverview?.(currentDraws);
     }
 
+    function renderSelectionMetrics(draw) {
+      if (!draw) {
+        ['metric-zone', 'metric-parity', 'metric-sum', 'metric-tail', 'metric-back', 'metric-markov', 'desc-markov'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = '—';
+        });
+        return;
+      }
+      document.getElementById('metric-zone').textContent = draw.metrics.zoneStr;
+      document.getElementById('metric-parity').textContent = draw.metrics.parityStr;
+      document.getElementById('metric-sum').innerHTML = `${draw.metrics.sum} <span class="text-xs text-slate-400 font-normal">${draw.metrics.sumRule}</span>`;
+      document.getElementById('metric-tail').textContent = draw.metrics.tailStr;
+      document.getElementById('metric-back').textContent = draw.metrics.backStr;
+      const mMarkov = document.getElementById('metric-markov');
+      if (mMarkov) mMarkov.textContent = draw.metrics.markovStr;
+      const dMarkov = document.getElementById('desc-markov');
+      if (dMarkov) dMarkov.textContent = draw.metrics.markovDetail;
+    }
+
+    // 生成指定组数（1—50）：优先保持后区不重复且前区低重合，组数较多时自动放宽交叉限制确保足额且不重复。
+    function generateBatchDraws(count) {
+      const target = Math.max(1, Math.min(50, parseInt(count, 10) || 1));
+      const list = [];
+      const seen = new Set();
+      const keyOf = d => `${d.front.join(',')}|${d.back.join(',')}`;
+      for (let i = 0; i < target; i++) {
+        let draw = generateOptimalDraw(list);
+        if (!draw) {
+          draw = generateOptimalDraw(list, { rules: { distinctBatchBack: false, maxFrontOverlap: 3 } });
+        }
+        if (!draw) {
+          for (let retry = 0; retry < 12; retry++) {
+            const candidate = generateOptimalDraw([], { rules: { distinctBatchBack: false } });
+            if (candidate && !seen.has(keyOf(candidate))) {
+              draw = candidate;
+              break;
+            }
+          }
+        }
+        if (!draw) break;
+        const k = keyOf(draw);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        list.push(draw);
+      }
+      return list;
+    }
+
+    function getHeroGenCount() {
+      const sel = document.getElementById('gen-count-select');
+      const custom = document.getElementById('gen-count-custom');
+      if (!sel) return 1;
+      if (sel.value === 'custom') {
+        const val = parseInt(custom?.value, 10);
+        const clamped = Math.max(1, Math.min(50, Number.isFinite(val) ? val : 5));
+        if (custom && String(clamped) !== custom.value) custom.value = String(clamped);
+        return clamped;
+      }
+      return Math.max(1, Math.min(50, parseInt(sel.value, 10) || 1));
+    }
+
+    function getBatchGenCount() {
+      const sel = document.getElementById('batch-count-select');
+      return Math.max(1, Math.min(50, parseInt(sel?.value, 10) || 5));
+    }
+
+    function syncHeroCountLabel(count) {
+      const lbl = document.getElementById('btn-generate-single-label');
+      if (lbl) lbl.textContent = count > 1 ? `换 ${count} 组` : '换一注';
+      const title = document.getElementById('single-card-title');
+      if (title) title.textContent = count > 1 ? `选号生成 · ${count} 组` : '单注选号';
+    }
+
+    function renderHeroGeneration(count = getHeroGenCount()) {
+      const n = Math.max(1, Math.min(50, parseInt(count, 10) || 1));
+      syncHeroCountLabel(n);
+      const singleBox = document.getElementById('balls-display');
+      const multiBox = document.getElementById('multi-balls-display');
+      if (n === 1) {
+        if (singleBox) singleBox.classList.remove('hidden');
+        if (multiBox) {
+          multiBox.classList.add('hidden');
+          multiBox.innerHTML = '';
+        }
+        const draw = generateOptimalDraw();
+        currentSelectionList = draw ? [draw] : [];
+        renderSelectedDraw(draw);
+        return currentSelectionList;
+      }
+
+      if (singleBox) singleBox.classList.add('hidden');
+      if (multiBox) {
+        multiBox.classList.remove('hidden');
+        multiBox.innerHTML = '';
+      }
+
+      const list = generateBatchDraws(n);
+      currentSelectionList = list;
+      currentSelection = list[0] || null;
+      renderSelectionMetrics(currentSelection);
+
+      if (!list.length) {
+        if (multiBox) multiBox.textContent = '暂时没有找到符合条件的号码，请再试一次。';
+        return list;
+      }
+
+      list.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'multi-ticket-row' + (idx === 0 ? ' active' : '');
+
+        const left = document.createElement('div');
+        left.className = 'multi-ticket-left';
+
+        const numTag = document.createElement('span');
+        numTag.className = 'multi-ticket-idx';
+        numTag.textContent = String(idx + 1).padStart(2, '0');
+        left.appendChild(numTag);
+
+        item.front.forEach(num => {
+          const b = document.createElement('span');
+          b.className = 'ball-mini-red';
+          b.textContent = String(num).padStart(2, '0');
+          left.appendChild(b);
+        });
+
+        const plus = document.createElement('span');
+        plus.textContent = '+';
+        plus.style.color = '#999dab';
+        left.appendChild(plus);
+
+        item.back.forEach(num => {
+          const b = document.createElement('span');
+          b.className = 'ball-mini-blue';
+          b.textContent = String(num).padStart(2, '0');
+          left.appendChild(b);
+        });
+
+        const meta = document.createElement('div');
+        meta.className = 'multi-ticket-meta';
+        meta.innerHTML = `<span>和值 <b>${item.metrics.sum}</b></span>`;
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'link';
+        copyBtn.textContent = '复制';
+        copyBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const txt = `大乐透第${idx + 1}组：前区 [${item.front.map(x => String(x).padStart(2, '0')).join(' ')}] + 后区 [${item.back.map(x => String(x).padStart(2, '0')).join(' ')}] (和值${item.metrics.sum} | AC=${item.metrics.acVal})`;
+          copyTextToClipboard(txt, `已复制第 ${idx + 1} 组号码`);
+        });
+        meta.appendChild(copyBtn);
+
+        row.addEventListener('click', () => {
+          multiBox.querySelectorAll('.multi-ticket-row').forEach(r => r.classList.remove('active'));
+          row.classList.add('active');
+          currentSelection = item;
+          renderSelectionMetrics(item);
+        });
+
+        row.append(left, meta);
+        multiBox.appendChild(row);
+      });
+
+      return list;
+    }
+
     // Render balls to DOM
     function renderSelectedDraw(draw) {
       currentSelection = draw;
+      if (draw && currentSelectionList.length <= 1) currentSelectionList = [draw];
       const container = document.getElementById('balls-display');
       container.innerHTML = '';
       const status = document.getElementById('gen-status-text');
       if (!draw) {
         container.textContent = '暂时没有找到符合条件的号码，请再试一次。';
         status.textContent = '本次尝试未生成结果。';
-        ['metric-zone', 'metric-parity', 'metric-sum', 'metric-tail', 'metric-back', 'metric-markov', 'desc-markov'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.textContent = '—';
-        });
+        renderSelectionMetrics(null);
         return;
       }
       status.innerHTML = '已生成号码（尝试 <strong id="iter-count" class="text-amber-400 font-mono-num"></strong> 次）';
@@ -416,28 +580,18 @@
       });
 
       document.getElementById('iter-count').textContent = draw.attempts;
-      document.getElementById('metric-zone').textContent = draw.metrics.zoneStr;
-      document.getElementById('metric-parity').textContent = draw.metrics.parityStr;
-      document.getElementById('metric-sum').innerHTML = `${draw.metrics.sum} <span class="text-xs text-slate-400 font-normal">${draw.metrics.sumRule}</span>`;
-      document.getElementById('metric-tail').textContent = draw.metrics.tailStr;
-      document.getElementById('metric-back').textContent = draw.metrics.backStr;
-      const mMarkov = document.getElementById('metric-markov');
-      if (mMarkov) mMarkov.textContent = draw.metrics.markovStr;
-      const dMarkov = document.getElementById('desc-markov');
-      if (dMarkov) dMarkov.textContent = draw.metrics.markovDetail;
+      renderSelectionMetrics(draw);
     }
 
-    // Render Orthogonal Diversified Batch of 5
-    function renderBatchFive() {
-      const list = [];
-      for (let i = 0; i < 5; i++) {
-        const draw = generateOptimalDraw(list);
-        if (!draw) break;
-        list.push(draw);
-      }
+    // Render Orthogonal Diversified Batch (configurable count)
+    function renderBatchFive(count = getBatchGenCount()) {
+      const target = Math.max(1, Math.min(50, parseInt(count, 10) || 5));
+      const lbl = document.getElementById('btn-generate-five-label');
+      if (lbl) lbl.textContent = `换 ${target} 组`;
+      const list = generateBatchDraws(target);
       fiveBatchList = list;
 
-      // Calculate total unique front & back coverage across the 5 sets
+      // Calculate total unique front & back coverage across the batch
       const uniqueF = new Set();
       const uniqueB = new Set();
       list.forEach(item => {
@@ -446,7 +600,7 @@
       });
       const covBadge = document.getElementById('batch-coverage-badge');
       if (covBadge) {
-        covBadge.textContent = `${list.length}注总覆盖：前区 ${uniqueF.size} 码 / 后区 ${uniqueB.size} 码${list.length < 5 ? "（未能生成全部5注，请重试）" : ""}`;
+        covBadge.textContent = `${list.length}组总覆盖：前区 ${uniqueF.size} 码 / 后区 ${uniqueB.size} 码${list.length < target ? `（未能生成全部${target}组，请重试）` : ""}`;
       }
 
       const container = document.getElementById('five-rows-list');
@@ -499,7 +653,7 @@
         container.appendChild(row);
       });
 
-      if (list.length < 5) showToast(`只生成 ${list.length} 注，未能生成全部 5 注，请重试。`, 'error');
+      if (list.length < target) showToast(`只生成 ${list.length} 组，未能生成全部 ${target} 组，请重试。`, 'error');
 
       document.querySelectorAll('.btn-copy-single-row').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -748,27 +902,87 @@
       });
       tabBtnManager.addEventListener('click', () => switchTab(tabBtnManager, viewManager));
 
-      // Generate single button
+      // Restore saved count preferences
+      const heroCountSel = document.getElementById('gen-count-select');
+      const heroCountCustom = document.getElementById('gen-count-custom');
+      const batchCountSel = document.getElementById('batch-count-select');
+      try {
+        const savedHero = parseInt(localStorage.getItem('dlt_hero_count_v1') || '', 10);
+        if (heroCountSel && savedHero >= 1 && savedHero <= 50) {
+          const presetVals = [...heroCountSel.options].map(o => o.value);
+          if (presetVals.includes(String(savedHero))) {
+            heroCountSel.value = String(savedHero);
+          } else {
+            heroCountSel.value = 'custom';
+            if (heroCountCustom) {
+              heroCountCustom.value = String(savedHero);
+              heroCountCustom.classList.remove('hidden');
+            }
+          }
+        }
+        const savedBatch = parseInt(localStorage.getItem('dlt_batch_count_v1') || '', 10);
+        if (batchCountSel && savedBatch >= 1 && [...batchCountSel.options].some(o => o.value === String(savedBatch))) {
+          batchCountSel.value = String(savedBatch);
+        }
+      } catch (e) {}
+
+      if (heroCountSel) {
+        heroCountSel.addEventListener('change', () => {
+          if (heroCountCustom) heroCountCustom.classList.toggle('hidden', heroCountSel.value !== 'custom');
+          const n = getHeroGenCount();
+          try { localStorage.setItem('dlt_hero_count_v1', String(n)); } catch (e) {}
+          const list = renderHeroGeneration(n);
+          if (list.length) showToast(`已生成 ${list.length} 组号码`, 'success');
+        });
+      }
+      if (heroCountCustom) {
+        heroCountCustom.addEventListener('change', () => {
+          const n = getHeroGenCount();
+          try { localStorage.setItem('dlt_hero_count_v1', String(n)); } catch (e) {}
+          const list = renderHeroGeneration(n);
+          if (list.length) showToast(`已生成 ${list.length} 组号码`, 'success');
+        });
+      }
+      if (batchCountSel) {
+        batchCountSel.addEventListener('change', () => {
+          const n = getBatchGenCount();
+          try { localStorage.setItem('dlt_batch_count_v1', String(n)); } catch (e) {}
+          renderBatchFive(n);
+          if (fiveBatchList.length === n) showToast(`已生成 ${n} 组号码`, 'success');
+        });
+      }
+
+      // Generate single/multi hero button
       document.getElementById('btn-generate-single').addEventListener('click', () => {
         const spin = document.getElementById('spin-icon');
         spin.classList.remove('hidden');
         setTimeout(() => {
-          const res = generateOptimalDraw();
-          renderSelectedDraw(res);
+          const n = getHeroGenCount();
+          const list = renderHeroGeneration(n);
           spin.classList.add('hidden');
-          if (res) showToast('已生成一注号码', 'success');
+          if (list.length) showToast(n > 1 ? `已生成 ${list.length} 组号码` : '已生成一注号码', 'success');
           else showToast('暂时没有找到符合条件的号码，请再试一次。', 'error');
         }, 100);
       });
 
-      // Generate five batch
+      // Generate multi batch
       document.getElementById('btn-generate-five').addEventListener('click', () => {
-        renderBatchFive();
-        if (fiveBatchList.length === 5) showToast('已生成 5 注号码', 'success');
+        const n = getBatchGenCount();
+        renderBatchFive(n);
+        if (fiveBatchList.length === n) showToast(`已生成 ${n} 组号码`, 'success');
       });
 
-      // Copy current single result
+      // Copy current single or multi hero result
       document.getElementById('btn-copy-result').addEventListener('click', () => {
+        if (currentSelectionList.length > 1) {
+          const lines = currentSelectionList.map((item, i) => {
+            const f = item.front.map(n => String(n).padStart(2, '0')).join(' ');
+            const b = item.back.map(n => String(n).padStart(2, '0')).join(' ');
+            return `第${i + 1}组：前区 [${f}] + 后区 [${b}] (和值${item.metrics.sum} | AC=${item.metrics.acVal} | ${item.metrics.hotColdStr})`;
+          });
+          copyTextToClipboard(lines.join('\n'), `已复制全部 ${currentSelectionList.length} 组号码！`);
+          return;
+        }
         if (!currentSelection) return;
         const fStr = currentSelection.front.map(n => String(n).padStart(2, '0')).join(' ');
         const bStr = currentSelection.back.map(n => String(n).padStart(2, '0')).join(' ');
@@ -807,9 +1021,8 @@
           const isFullReplace = Array.isArray(parsed) && parsed.length >= 50;
           const res = mergeAndNormalizeDraws(parsed, isFullReplace);
           if (res.ok) {
-            const newDraw = generateOptimalDraw();
-            renderSelectedDraw(newDraw);
-            renderBatchFive();
+            renderHeroGeneration(getHeroGenCount());
+            renderBatchFive(getBatchGenCount());
             showToast(`同步成功！已合并 ${res.addedCount} 期数据，最新期号：第 ${res.latestIssue} 期，样本池保持 ${res.total} 期。`, 'success');
           } else {
             showToast(res.msg, 'error');
@@ -828,9 +1041,8 @@
           console.warn('LocalStorage remove error:', e);
         }
         saveDraws(JSON.parse(JSON.stringify(DEFAULT_DRAWS)));
-        const newDraw = generateOptimalDraw();
-        renderSelectedDraw(newDraw);
-        renderBatchFive();
+        renderHeroGeneration(getHeroGenCount());
+        renderBatchFive(getBatchGenCount());
         if (typeof loadTrendHistory === 'function') loadTrendHistory('100');
         if (typeof window.refreshDataComparison === 'function') window.refreshDataComparison();
         showToast('已重置为仓库内置的最近100期数据！', 'info');
@@ -869,9 +1081,8 @@
           document.getElementById('input-issue').value = '';
           document.getElementById('input-front').value = '';
           document.getElementById('input-back').value = '';
-          const newDraw = generateOptimalDraw();
-          renderSelectedDraw(newDraw);
-          renderBatchFive();
+          renderHeroGeneration(getHeroGenCount());
+          renderBatchFive(getBatchGenCount());
           showToast(`🎉 成功写入第 ${issue} 期并淘汰最旧期！最新锚定：第 ${res.latestIssue} 期（共 ${res.total} 期）。`, 'success');
         }
       });
@@ -893,9 +1104,8 @@
       });
 
       // Initial generation
-      const initial = generateOptimalDraw();
-      renderSelectedDraw(initial);
-      renderBatchFive();
+      renderHeroGeneration(getHeroGenCount());
+      renderBatchFive(getBatchGenCount());
       updateUI();
       if (location.hash === "#trends") tabBtnTrends.click();
     });

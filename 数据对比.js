@@ -49,6 +49,12 @@
   function fillGroup(g,entry){for(const zone of ['front','back']){const nums=entry[zone];setCount(g,zone,nums.length);slots(g,zone).forEach((x,i)=>x.value=String(nums[i]).padStart(2,'0'))}activeId=g;updateGroupTitles()}
   function loadSet(groups){$('compare-groups').replaceChildren();for(const group of groups){let id=addGroup();fillGroup(id,group)}activeId=groupIds()[0];updateGroupTitles();refresh()}
   $('check-one').onclick=()=>{
+    if(Array.isArray(currentSelectionList)&&currentSelectionList.length>1){
+      $('tab-btn-compare').click();
+      loadSet(currentSelectionList.map(x=>({front:x.front,back:x.back})));
+      if(typeof showToast==='function')showToast(`已将 ${currentSelectionList.length} 组号码导入守号比对`,'info');
+      return;
+    }
     if(!currentSelection)return;
     $('tab-btn-compare').click();
     const ids=groupIds();
