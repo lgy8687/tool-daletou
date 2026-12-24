@@ -221,3 +221,19 @@ textarea,pre{font:13px/1.6 monospace;background:#f7f8fa;padding:15px;border-radi
 .update-status:not(:empty){margin:-14px 0 16px;color:#526176;font-size:13px}
 #update-draws{padding:6px 9px;color:#c7352d;font-size:12px;white-space:nowrap}
 @media(max-width:380px){.issue{gap:3px;font-size:11px} #update-draws{padding:5px;font-size:11px}}
+.gen-count-bar,.batch-head-controls{display:flex;align-items:center;gap:8px}
+.gen-count-bar label{font-size:13px;color:var(--muted);font-weight:600}
+.gen-count-bar select,.batch-head-controls select{font-size:13px;padding:5px 8px;border-radius:8px;background:#fff}
+#gen-count-custom{width:64px;padding:5px 8px;font-size:13px;border-radius:8px;text-align:center}
+#multi-balls-display{margin:16px 0 22px;display:flex;flex-direction:column;gap:8px;max-height:290px;overflow-y:auto;padding-right:2px}
+.multi-ticket-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid #f0e3df;border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s}
+.multi-ticket-row:hover{border-color:#eb8d83;background:#fffaf8}
+.multi-ticket-row.active{border-color:var(--red);background:#fff5f3}
+.multi-ticket-left{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.multi-ticket-idx{min-width:22px;color:#8e95a3;font:italic 700 13px Arial,sans-serif}
+.multi-ticket-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);white-space:nowrap}
+.multi-ticket-meta b{color:var(--ink)}
+@media(max-width:650px){
+  .multi-ticket-row{padding:8px 10px;gap:6px}
+  .multi-ticket-meta span{display:none}
+}
