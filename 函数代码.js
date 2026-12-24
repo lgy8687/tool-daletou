@@ -529,6 +529,7 @@
       document.getElementById('search-issue-input').value = '';
       renderTrends();
       renderHistoryTable();
+      window.renderLotteryChart?.();
     }
     async function loadTrendHistory(range = '100') {
       const request = ++rangeRequest;

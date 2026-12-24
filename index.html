@@ -6,7 +6,7 @@
   <title>大乐透 · 选号与历史数据</title>
 
   <link rel="stylesheet" href="数据对比.css?v=20261217-update2">
-  <link rel="stylesheet" href="studio.css?v=20261217-update2">
+  <link rel="stylesheet" href="studio.css?v=trend20261224">
 </head>
 <body>
 <div id="toast-container" role="status"></div>
@@ -57,6 +57,11 @@
     <article class="panel"><h3>前区遗漏最久</h3><div id="top-cold-front"></div></article>
     <article class="panel"><h3>第 <span id="trend-latest-issue-num"></span> 期开奖</h3><div id="latest-anchor-balls"></div></article>
   </div>
+  <article class="panel trend-chart-panel">
+    <div class="trend-chart-head"><div><h3>号码走势图</h3><p>逐期查看前区、后区和号码形态</p></div><div class="trend-chart-controls"><label>显示期数 <select id="chart-limit"><option value="30">近30期</option><option value="50" selected>近50期</option><option value="100">近100期</option></select></label><label class="trend-check"><input id="chart-misses" type="checkbox" checked> 显示遗漏</label><label class="trend-check"><input id="chart-lines" type="checkbox" checked> 显示连线</label></div></div>
+    <p id="chart-status" role="status">正在读取开奖数据…</p><div class="trend-scroll" tabindex="0" aria-label="号码走势图，可左右滚动"><div id="trend-chart"></div></div>
+    <p class="chart-note">圆点为开奖号码。灰色数字为截至该期连续未开出的期数，“—”表示现有历史中尚未见到该号码。连线按当期前区号码从小到大的位置连接，仅用于观察，不代表预测。</p>
+  </article>
   <article class="panel"><div class="line"><h3>前区出现次数</h3><small class="legend"><span>热号</span><span>温号</span><span>冷号</span></small></div><div id="freq-bars-container"></div>
     <p class="chart-note">柱顶为出现次数，下方为前区号码。按频次从高到低分为热号 12 个、温号 13 个、冷号 10 个。次数相同时，最近开出的排在前面。</p></article>
   <article class="panel"><div class="line"><h3>开奖记录</h3><input id="search-issue-input" type="search" aria-label="查询开奖记录" placeholder="搜索期号或日期"></div>
@@ -117,7 +122,7 @@
 <footer>开奖以中国体育彩票官方公布为准，仓库每周一/三/六自动同步，也可点击顶部「检查更新」实时拉取。选号仅供参考，不能提高中奖概率，请理性购彩。</footer>
 </main>
 <script src="历史期数.js?v=20261217-update2"></script>
-<script src="函数代码.js?v=20261217-update2"></script>
+<script src="函数代码.js?v=trend20261224"></script>
 <script src="数据对比.js?v=20261217-update2"></script>
-<script src="studio.js?v=20261217-update2"></script>
+<script src="studio.js?v=trend20261224"></script>
 </body></html>

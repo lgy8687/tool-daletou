@@ -95,3 +95,46 @@ document.getElementById('update-draws').addEventListener('click', async (event) 
     button.textContent = '检查更新';
   }
 });
+
+let chartRevision = 0;
+async function renderLotteryChart() {
+  const revision = ++chartRevision;
+  const status = document.getElementById('chart-status');
+  const output = document.getElementById('trend-chart');
+  try {
+    const all = await window.getDrawHistory();
+    if (revision !== chartRevision) return;
+    const limit = Number(document.getElementById('chart-limit').value);
+    const start = Math.max(0, all.length - limit);
+    const lastSeen = {front:Array(36).fill(-1),back:Array(13).fill(-1)};
+    const rows = [];
+    all.forEach((draw,index)=>{
+      const previousFront = index ? all[index-1].front : [];
+      const cells = {};
+      for(const [zone,max] of [['front',35],['back',12]]) {
+        cells[zone] = Array.from({length:max},(_,i)=>{
+          const n=i+1, hit=draw[zone].includes(n);
+          const missing=lastSeen[zone][n]<0?'—':index-lastSeen[zone][n];
+          if(hit) lastSeen[zone][n]=index;
+          return {n,hit,missing};
+        });
+      }
+      if(index>=start) rows.push({draw,cells,repeat:draw.front.filter(n=>previousFront.includes(n)).length});
+    });
+    const pad=n=>String(n).padStart(2,'0');
+    const header=(count)=>Array.from({length:count},(_,i)=>`<th>${pad(i+1)}</th>`).join('');
+    const showMisses=document.getElementById('chart-misses').checked;
+    const rowHeight=32;
+    const points=Array.from({length:5},(_,rank)=>rows.map((r,i)=>`${(r.draw.front.slice().sort((a,b)=>a-b)[rank]-.5)*27},${i*rowHeight+rowHeight/2}`).join(' '));
+    output.innerHTML=`<table class="trend-grid"><thead><tr><th class="trend-issue">期号</th><th colspan="35" class="trend-front-head">前区 01—35</th><th colspan="12" class="trend-back-head">后区 01—12</th><th>和值</th><th>奇偶</th><th>三区</th><th>重号</th></tr><tr><th class="trend-issue">开奖期号</th>${header(35)}${header(12)}<th>和值</th><th>奇:偶</th><th>三区比</th><th>上期</th></tr></thead><tbody>${rows.map(({draw,cells,repeat})=>{
+      const render=(zone)=>cells[zone].map(c=>`<td class="${zone==='back'?'back-cell':''}">${c.hit?`<span class="trend-ball ${zone}">${pad(c.n)}</span>`:`<span class="trend-miss">${showMisses?c.missing:''}</span>`}</td>`).join('');
+      const odd=draw.front.filter(n=>n%2).length;
+      const zones=[draw.front.filter(n=>n<=12).length,draw.front.filter(n=>n>=13&&n<=24).length,draw.front.filter(n=>n>=25).length].join(':');
+      return `<tr><th class="trend-issue">${draw.issue}</th>${render('front')}${render('back')}<td>${draw.front.reduce((a,b)=>a+b,0)}</td><td>${odd}:${5-odd}</td><td>${zones}</td><td>${repeat}</td></tr>`;
+    }).join('')}</tbody></table><svg class="trend-lines" style="height:${rows.length*rowHeight}px" aria-hidden="true" viewBox="0 0 945 ${rows.length*rowHeight}" preserveAspectRatio="none">${points.map(p=>`<polyline points="${p}"/>`).join('')}</svg>`;
+    output.classList.toggle('hide-lines',!document.getElementById('chart-lines').checked);
+    status.textContent=`显示 ${rows.length} 期 · 从第 ${rows[0]?.draw.issue||'—'} 期到第 ${rows.at(-1)?.draw.issue||'—'} 期，越往下越新。手机可左右滑动。`;
+  } catch(e) { if(revision===chartRevision){output.replaceChildren();status.textContent='走势图加载失败，请检查网络或刷新重试。';} }
+}
+window.renderLotteryChart=renderLotteryChart;
+for(const id of ['chart-limit','chart-misses','chart-lines']) document.getElementById(id).addEventListener('change',renderLotteryChart);
