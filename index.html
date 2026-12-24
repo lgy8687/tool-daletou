@@ -6,7 +6,7 @@
   <title>大乐透 · 选号与历史数据</title>
 
   <link rel="stylesheet" href="数据对比.css?v=20261224-update3">
-  <link rel="stylesheet" href="studio.css?v=trend20261224a">
+  <link rel="stylesheet" href="studio.css?v=pick20261224b">
 </head>
 <body>
 <div id="toast-container" role="status"></div>
@@ -23,15 +23,18 @@
     <div class="line">
       <h2 id="single-card-title">选号生成</h2>
       <div class="gen-count-bar">
-        <label for="gen-count-select">组数</label>
-        <select id="gen-count-select" aria-label="选择生成组数">
-          <option value="1" selected>1 组</option>
-          <option value="2">2 组</option>
-          <option value="3">3 组</option>
-          <option value="5">5 组</option>
-          <option value="8">8 组</option>
-          <option value="10">10 组</option>
-          <option value="custom">自定义</option>
+        <label for="gen-count-select">生成组数</label>
+        <select id="gen-count-select" aria-label="选择组数，每组五注">
+          <option value="5" selected>1 组（5注）</option>
+          <option value="10">2 组（10注）</option>
+          <option value="15">3 组（15注）</option>
+          <option value="20">4 组（20注）</option>
+          <option value="25">5 组（25注）</option>
+          <option value="30">6 组（30注）</option>
+          <option value="35">7 组（35注）</option>
+          <option value="40">8 组（40注）</option>
+          <option value="45">9 组（45注）</option>
+          <option value="50">10 组（50注）</option>
         </select>
         <input id="gen-count-custom" type="number" min="1" max="50" value="5" class="hidden" aria-label="自定义生成组数">
       </div>
@@ -50,7 +53,7 @@
     <div class="line charthead"><strong>前区和值走势</strong><select id="period" aria-label="走势期数"><option value="10">近 10 期</option><option selected value="20">近 20 期</option><option value="50">近 50 期</option></select></div>
     <div id="spark"></div>
   </aside>
-  <article id="batch-results-container" class="panel">
+  <article id="batch-results-container" class="panel hidden">
     <div class="line">
       <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z M15 6v2m0 3v2m0 3v2"/></svg><span id="batch-card-title">多组选号</span></h3>
       <div class="batch-head-controls">
@@ -69,7 +72,7 @@
     <div id="five-rows-list"></div>
     <div class="line batchfoot"><small id="batch-coverage-badge"></small><div class="actions"><button id="check-five" class="link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h10M4 11h7M4 17h5M13 16l3 3 6-7"/></svg>全部比对</button><button id="btn-copy-all-five" class="link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>复制全部</button></div></div>
   </article>
-  <aside class="panel stats"><h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20v-8m5 8V4m6 16V9m5 11V6"/></svg>单注分析</h3><dl><div><dt>前区三区比</dt><dd id="metric-zone"></dd></div><div><dt>奇偶与质数</dt><dd id="metric-parity"></dd></div><div><dt>前区和值</dt><dd id="metric-sum"></dd></div><div><dt>同尾与跨度</dt><dd id="metric-tail"></dd></div><div><dt>后区分布</dt><dd id="metric-back"></dd></div><div><dt>AC 与冷热</dt><dd id="metric-markov"></dd></div></dl>
+  <aside class="panel stats hidden"><h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20v-8m5 8V4m6 16V9m5 11V6"/></svg>单注分析</h3><dl><div><dt>前区三区比</dt><dd id="metric-zone"></dd></div><div><dt>奇偶与质数</dt><dd id="metric-parity"></dd></div><div><dt>前区和值</dt><dd id="metric-sum"></dd></div><div><dt>同尾与跨度</dt><dd id="metric-tail"></dd></div><div><dt>后区分布</dt><dd id="metric-back"></dd></div><div><dt>AC 与冷热</dt><dd id="metric-markov"></dd></div></dl>
     <p id="desc-markov"></p><p>参考最近 <span id="label-active-window"></span> 期数据</p>
   </aside>
 </section>
@@ -136,7 +139,7 @@
           <div id="compare-groups"></div><div class="compare-save-row"><button type="button" id="compare-add-group" class="compare-add-group">＋ 再加一组</button><button type="button" id="compare-save-set" class="compare-save-set">保存全部号码</button></div><p class="compare-hint" id="compare-input-message" aria-live="polite">每格输入两位数字后自动跳到下一格，例如 01、09、12。点 + 增加号码格。</p>
         </section>
         <section class="compare-panel" aria-labelledby="compare-options-title"><div class="compare-panel-top"><div><span class="compare-step">02</span><h3 id="compare-options-title">选择对比内容</h3></div></div><div class="compare-options">
-          <label><input type="checkbox" data-metric="prizes" checked><span><strong>大乐透奖级汇总</strong><small>按现行 1～9 等奖统计中奖期数</small></span></label>
+          <label><input type="checkbox" data-metric="prizes" checked><span><strong>大乐透奖级汇总</strong><small>按现行 1～7 等奖复核中奖期数</small></span></label>
           <label><input type="checkbox" data-metric="jackpot" checked><span><strong>完整号码开出过</strong><small>前区和后区全部对上</small></span></label>
           <label><input type="checkbox" data-metric="front5" checked><span><strong>前区中5个</strong><small>前区有5个号码相同</small></span></label>
           <label><input type="checkbox" data-metric="front4" checked><span><strong>前区中4个</strong><small>前区恰好4个号码相同</small></span></label>
@@ -144,7 +147,7 @@
           <label><input type="checkbox" data-metric="back2"><span><strong>后区中2个</strong><small>所选后区包含开奖号码</small></span></label>
           <label><input type="checkbox" data-metric="last"><span><strong>最新一期比对</strong><small>看最近一期命中了几个</small></span></label>
         </div></section>
-        <section class="compare-panel" aria-labelledby="compare-results-title"><div class="compare-panel-top"><div><span class="compare-step">03</span><h3 id="compare-results-title">对比结果</h3></div></div><p class="compare-result-status" id="compare-status" role="status">填写号码后，结果会自动显示。</p><div id="compare-results"></div><p class="compare-note">奖级汇总按每期最高命中奖级（现行 1～9 等奖规则）统计；前区3/4/5个按恰好命中数统计。复式按所选号码包含开奖号码比对，开奖以中国体育彩票官方结果为准。</p></section>
+        <section class="compare-panel" aria-labelledby="compare-results-title"><div class="compare-panel-top"><div><span class="compare-step">03</span><h3 id="compare-results-title">对比结果</h3></div></div><p class="compare-result-status" id="compare-status" role="status">填写号码后，结果会自动显示。</p><div id="compare-results"></div><p class="compare-note">奖级汇总统一按现行 1～7 等奖规则复核历史，仅供参考，历史实际奖级以当期规则为准；前区3/4/5个按恰好命中数统计。复式按所选号码包含开奖号码比对，开奖以中国体育彩票官方结果为准。</p></section>
       </div>
     </section>
 
@@ -152,7 +155,7 @@
 <footer>开奖以中国体育彩票官方公布为准，点击顶部「检查更新」获取最新开奖。选号仅供参考，不能提高中奖概率，请理性购彩。</footer>
 </main>
 <script src="历史期数.js?v=20261224-update3"></script>
-<script src="函数代码.js?v=trend20261224a"></script>
-<script src="数据对比.js?v=20261224-update3"></script>
+<script src="函数代码.js?v=pick20261224b"></script>
+<script src="数据对比.js?v=pick20261224b"></script>
 <script src="studio.js?v=trend20261224a"></script>
 </body></html>

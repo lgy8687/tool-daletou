@@ -238,3 +238,9 @@ textarea,pre{font:13px/1.6 monospace;background:#f7f8fa;padding:15px;border-radi
   .multi-ticket-row{padding:8px 10px;gap:6px}
   .multi-ticket-meta span{display:none}
 }
+
+/* 每页五注，更多号码向左滑动查看。 */
+#multi-balls-display{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);grid-auto-columns:100%;max-height:none;overflow-x:auto;overflow-y:hidden;gap:5px 14px;scroll-snap-type:x mandatory;padding:0 0 8px}
+.multi-ticket-row{scroll-snap-align:start;min-width:0}.multi-ticket-meta span{display:none}
+#view-generator:has(.stats.hidden){grid-template-columns:minmax(0,1.86fr) minmax(345px,1fr)}
+@media(max-width:900px){#view-generator:has(.stats.hidden){grid-template-columns:1fr}}

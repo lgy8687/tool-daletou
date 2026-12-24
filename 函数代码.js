@@ -431,14 +431,14 @@
     function getHeroGenCount() {
       const sel = document.getElementById('gen-count-select');
       const custom = document.getElementById('gen-count-custom');
-      if (!sel) return 1;
+      if (!sel) return 5;
       if (sel.value === 'custom') {
         const val = parseInt(custom?.value, 10);
         const clamped = Math.max(1, Math.min(50, Number.isFinite(val) ? val : 5));
         if (custom && String(clamped) !== custom.value) custom.value = String(clamped);
         return clamped;
       }
-      return Math.max(1, Math.min(50, parseInt(sel.value, 10) || 1));
+      return Math.max(1, Math.min(50, parseInt(sel.value, 10) || 5));
     }
 
     function getBatchGenCount() {
@@ -448,9 +448,9 @@
 
     function syncHeroCountLabel(count) {
       const lbl = document.getElementById('btn-generate-single-label');
-      if (lbl) lbl.textContent = count > 1 ? `换 ${count} 组` : '换一注';
+      if (lbl) lbl.textContent = count > 1 ? `换 ${count / 5} 组` : '换一注';
       const title = document.getElementById('single-card-title');
-      if (title) title.textContent = count > 1 ? `选号生成 · ${count} 组` : '单注选号';
+      if (title) title.textContent = count > 1 ? `机选号码 · ${count / 5} 组` : '单注选号';
     }
 
     function renderHeroGeneration(count = getHeroGenCount()) {
@@ -477,6 +477,7 @@
       }
 
       const list = generateBatchDraws(n);
+      if (multiBox) multiBox.scrollLeft = 0;
       currentSelectionList = list;
       currentSelection = list[0] || null;
       renderSelectionMetrics(currentSelection);
@@ -519,14 +520,14 @@
 
         const meta = document.createElement('div');
         meta.className = 'multi-ticket-meta';
-        meta.innerHTML = `<span>和值 <b>${item.metrics.sum}</b></span>`;
+
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'link';
         copyBtn.textContent = '复制';
         copyBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const txt = `大乐透第${idx + 1}组：前区 [${item.front.map(x => String(x).padStart(2, '0')).join(' ')}] + 后区 [${item.back.map(x => String(x).padStart(2, '0')).join(' ')}] (和值${item.metrics.sum} | AC=${item.metrics.acVal})`;
+          const txt = `${item.front.map(x => String(x).padStart(2, '0')).join(' ')} + ${item.back.map(x => String(x).padStart(2, '0')).join(' ')}`;
           copyTextToClipboard(txt, `已复制第 ${idx + 1} 组号码`);
         });
         meta.appendChild(copyBtn);
@@ -908,7 +909,7 @@
       const batchCountSel = document.getElementById('batch-count-select');
       try {
         const savedHero = parseInt(localStorage.getItem('dlt_hero_count_v1') || '', 10);
-        if (heroCountSel && savedHero >= 1 && savedHero <= 50) {
+        if (heroCountSel && savedHero >= 5 && savedHero <= 50 && savedHero % 5 === 0) {
           const presetVals = [...heroCountSel.options].map(o => o.value);
           if (presetVals.includes(String(savedHero))) {
             heroCountSel.value = String(savedHero);
@@ -932,7 +933,7 @@
           const n = getHeroGenCount();
           try { localStorage.setItem('dlt_hero_count_v1', String(n)); } catch (e) {}
           const list = renderHeroGeneration(n);
-          if (list.length) showToast(`已生成 ${list.length} 组号码`, 'success');
+          if (list.length) showToast(`已生成 ${list.length} 注号码`, 'success');
         });
       }
       if (heroCountCustom) {
@@ -940,7 +941,7 @@
           const n = getHeroGenCount();
           try { localStorage.setItem('dlt_hero_count_v1', String(n)); } catch (e) {}
           const list = renderHeroGeneration(n);
-          if (list.length) showToast(`已生成 ${list.length} 组号码`, 'success');
+          if (list.length) showToast(`已生成 ${list.length} 注号码`, 'success');
         });
       }
       if (batchCountSel) {
@@ -960,7 +961,7 @@
           const n = getHeroGenCount();
           const list = renderHeroGeneration(n);
           spin.classList.add('hidden');
-          if (list.length) showToast(n > 1 ? `已生成 ${list.length} 组号码` : '已生成一注号码', 'success');
+          if (list.length) showToast(n > 1 ? `已生成 ${list.length} 注号码` : '已生成一注号码', 'success');
           else showToast('暂时没有找到符合条件的号码，请再试一次。', 'error');
         }, 100);
       });
@@ -972,22 +973,16 @@
         if (fiveBatchList.length === n) showToast(`已生成 ${n} 组号码`, 'success');
       });
 
-      // Copy current single or multi hero result
+      // 复制号码，每五注分一组。
       document.getElementById('btn-copy-result').addEventListener('click', () => {
-        if (currentSelectionList.length > 1) {
-          const lines = currentSelectionList.map((item, i) => {
-            const f = item.front.map(n => String(n).padStart(2, '0')).join(' ');
-            const b = item.back.map(n => String(n).padStart(2, '0')).join(' ');
-            return `第${i + 1}组：前区 [${f}] + 后区 [${b}] (和值${item.metrics.sum} | AC=${item.metrics.acVal} | ${item.metrics.hotColdStr})`;
-          });
-          copyTextToClipboard(lines.join('\n'), `已复制全部 ${currentSelectionList.length} 组号码！`);
-          return;
+        if (!currentSelectionList.length) return;
+        const groups = [];
+        for (let i = 0; i < currentSelectionList.length; i += 5) {
+          const lines = currentSelectionList.slice(i, i + 5).map(item =>
+            `${item.front.map(n=>String(n).padStart(2,'0')).join(' ')} + ${item.back.map(n=>String(n).padStart(2,'0')).join(' ')}`);
+          groups.push(lines.join('\n'));
         }
-        if (!currentSelection) return;
-        const fStr = currentSelection.front.map(n => String(n).padStart(2, '0')).join(' ');
-        const bStr = currentSelection.back.map(n => String(n).padStart(2, '0')).join(' ');
-        const text = `超级大乐透推荐方案：\n前区：${fStr}\n后区：${bStr}\n和值：${currentSelection.metrics.sum} | 奇偶：${currentSelection.metrics.parityStr} | ${currentSelection.metrics.markovStr} | ${currentSelection.metrics.markovDetail}`;
-        copyTextToClipboard(text, '已复制当前号码！');
+        copyTextToClipboard(groups.join('\n\n'), '已复制号码');
       });
 
       // Copy all five
@@ -1105,7 +1100,6 @@
 
       // Initial generation
       renderHeroGeneration(getHeroGenCount());
-      renderBatchFive(getBatchGenCount());
       updateUI();
       if (location.hash === "#trends") tabBtnTrends.click();
     });

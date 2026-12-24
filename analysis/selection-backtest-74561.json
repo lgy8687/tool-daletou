@@ -1,0 +1,58 @@
+{
+  "seed": 74561,
+  "historyCount": 2965,
+  "first": "08008",
+  "split": "21010",
+  "last": "26147",
+  "trainEnd": "21009",
+  "results": {
+    "原规则": {
+      "train": {
+        "periods": 1975,
+        "wins": 557,
+        "tickets": 9875,
+        "wonTickets": 610,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 289,
+        "tickets": 4450,
+        "wonTickets": 327,
+        "failed": 0
+      }
+    },
+    "取消质数": {
+      "train": {
+        "periods": 1975,
+        "wins": 571,
+        "tickets": 9875,
+        "wonTickets": 643,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 289,
+        "tickets": 4450,
+        "wonTickets": 313,
+        "failed": 0
+      }
+    },
+    "均匀随机": {
+      "train": {
+        "periods": 1975,
+        "wins": 579,
+        "tickets": 9875,
+        "wonTickets": 674,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 259,
+        "tickets": 4450,
+        "wonTickets": 299,
+        "failed": 0
+      }
+    }
+  }
+}

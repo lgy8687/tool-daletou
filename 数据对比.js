@@ -1,27 +1,24 @@
 (() => {
   const $=id=>document.getElementById(id), presets=[{front:[1,8,15,24,33],back:[3,6,9,12]},{front:[5,12,19,27,34],back:[2,11]}];
   const names={prizes:'大乐透奖级汇总',jackpot:'完整号码开出过',front5:'前区中5个',front4:'前区中4个',front3:'前区中3个',back2:'后区中2个',last:'最新一期比对'};
+  // 用现行七奖级规则统一复核历史号码，不追溯当期奖金。
   const prizeDefs=[
     {tier:1,label:'一等奖',rule:'5+2'},
     {tier:2,label:'二等奖',rule:'5+1'},
-    {tier:3,label:'三等奖',rule:'5+0'},
-    {tier:4,label:'四等奖',rule:'4+2'},
-    {tier:5,label:'五等奖',rule:'4+1'},
-    {tier:6,label:'六等奖',rule:'3+2'},
-    {tier:7,label:'七等奖',rule:'4+0'},
-    {tier:8,label:'八等奖',rule:'3+1 / 2+2'},
-    {tier:9,label:'九等奖',rule:'3+0 / 1+2 / 2+1 / 0+2'}
+    {tier:3,label:'三等奖',rule:'5+0 / 4+2'},
+    {tier:4,label:'四等奖',rule:'4+1'},
+    {tier:5,label:'五等奖',rule:'4+0 / 3+2'},
+    {tier:6,label:'六等奖',rule:'3+1 / 2+2'},
+    {tier:7,label:'七等奖',rule:'3+0 / 2+1 / 1+2 / 0+2'}
   ];
   function getPrizeTier(f,b){
     if(f===5&&b===2)return 1;
     if(f===5&&b===1)return 2;
-    if(f===5&&b===0)return 3;
-    if(f===4&&b===2)return 4;
-    if(f===4&&b===1)return 5;
-    if(f===3&&b===2)return 6;
-    if(f===4&&b===0)return 7;
-    if((f===3&&b===1)||(f===2&&b===2))return 8;
-    if((f===3&&b===0)||(f===1&&b===2)||(f===2&&b===1)||(f===0&&b===2))return 9;
+    if((f===5&&b===0)||(f===4&&b===2))return 3;
+    if(f===4&&b===1)return 4;
+    if((f===4&&b===0)||(f===3&&b===2))return 5;
+    if((f===3&&b===1)||(f===2&&b===2))return 6;
+    if((f===3&&b===0)||(f===2&&b===1)||(f===1&&b===2)||(f===0&&b===2))return 7;
     return 0;
   }
   let promise,initialized=false,timer,revision=0, nextId=1, activeId=null;

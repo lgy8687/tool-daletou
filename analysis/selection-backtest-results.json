@@ -1,0 +1,233 @@
+{
+  "historyCount": 2965,
+  "first": "08008",
+  "split": "21010",
+  "last": "26147",
+  "trainEnd": "21009",
+  "results": {
+    "原规则": {
+      "train": {
+        "periods": 1975,
+        "wins": 601,
+        "tickets": 9875,
+        "wonTickets": 690,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 270,
+        "tickets": 4450,
+        "wonTickets": 306,
+        "failed": 0
+      }
+    },
+    "取消三区": {
+      "train": {
+        "periods": 1975,
+        "wins": 603,
+        "tickets": 9875,
+        "wonTickets": 680,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 272,
+        "tickets": 4450,
+        "wonTickets": 315,
+        "failed": 0
+      }
+    },
+    "取消奇偶": {
+      "train": {
+        "periods": 1975,
+        "wins": 600,
+        "tickets": 9875,
+        "wonTickets": 680,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 259,
+        "tickets": 4450,
+        "wonTickets": 291,
+        "failed": 0
+      }
+    },
+    "取消质数": {
+      "train": {
+        "periods": 1975,
+        "wins": 606,
+        "tickets": 9875,
+        "wonTickets": 688,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 274,
+        "tickets": 4450,
+        "wonTickets": 319,
+        "failed": 0
+      }
+    },
+    "取消和值": {
+      "train": {
+        "periods": 1975,
+        "wins": 594,
+        "tickets": 9875,
+        "wonTickets": 682,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 263,
+        "tickets": 4450,
+        "wonTickets": 309,
+        "failed": 0
+      }
+    },
+    "取消跨度": {
+      "train": {
+        "periods": 1975,
+        "wins": 592,
+        "tickets": 9875,
+        "wonTickets": 679,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 280,
+        "tickets": 4450,
+        "wonTickets": 317,
+        "failed": 0
+      }
+    },
+    "允许三连": {
+      "train": {
+        "periods": 1975,
+        "wins": 602,
+        "tickets": 9875,
+        "wonTickets": 692,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 271,
+        "tickets": 4450,
+        "wonTickets": 306,
+        "failed": 0
+      }
+    },
+    "取消同尾": {
+      "train": {
+        "periods": 1975,
+        "wins": 603,
+        "tickets": 9875,
+        "wonTickets": 692,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 262,
+        "tickets": 4450,
+        "wonTickets": 296,
+        "failed": 0
+      }
+    },
+    "取消AC": {
+      "train": {
+        "periods": 1975,
+        "wins": 590,
+        "tickets": 9875,
+        "wonTickets": 677,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 272,
+        "tickets": 4450,
+        "wonTickets": 310,
+        "failed": 0
+      }
+    },
+    "取消大号": {
+      "train": {
+        "periods": 1975,
+        "wins": 602,
+        "tickets": 9875,
+        "wonTickets": 682,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 283,
+        "tickets": 4450,
+        "wonTickets": 317,
+        "failed": 0
+      }
+    },
+    "取消冷热": {
+      "train": {
+        "periods": 1975,
+        "wins": 595,
+        "tickets": 9875,
+        "wonTickets": 668,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 256,
+        "tickets": 4450,
+        "wonTickets": 293,
+        "failed": 0
+      }
+    },
+    "取消重邻": {
+      "train": {
+        "periods": 1975,
+        "wins": 601,
+        "tickets": 9875,
+        "wonTickets": 689,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 275,
+        "tickets": 4450,
+        "wonTickets": 306,
+        "failed": 0
+      }
+    },
+    "取消后区限制": {
+      "train": {
+        "periods": 1975,
+        "wins": 603,
+        "tickets": 9875,
+        "wonTickets": 677,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 267,
+        "tickets": 4450,
+        "wonTickets": 302,
+        "failed": 0
+      }
+    },
+    "均匀随机": {
+      "train": {
+        "periods": 1975,
+        "wins": 595,
+        "tickets": 9875,
+        "wonTickets": 678,
+        "failed": 0
+      },
+      "test": {
+        "periods": 890,
+        "wins": 255,
+        "tickets": 4450,
+        "wonTickets": 297,
+        "failed": 0
+      }
+    }
+  }
+}
