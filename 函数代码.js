@@ -431,14 +431,14 @@
     function getHeroGenCount() {
       const sel = document.getElementById('gen-count-select');
       const custom = document.getElementById('gen-count-custom');
-      if (!sel) return 5;
+      if (!sel) return 1;
       if (sel.value === 'custom') {
         const val = parseInt(custom?.value, 10);
         const clamped = Math.max(1, Math.min(50, Number.isFinite(val) ? val : 5));
         if (custom && String(clamped) !== custom.value) custom.value = String(clamped);
         return clamped;
       }
-      return Math.max(1, Math.min(50, parseInt(sel.value, 10) || 5));
+      return Math.max(1, Math.min(50, parseInt(sel.value, 10) || 1));
     }
 
     function getBatchGenCount() {
@@ -448,9 +448,9 @@
 
     function syncHeroCountLabel(count) {
       const lbl = document.getElementById('btn-generate-single-label');
-      if (lbl) lbl.textContent = count > 1 ? `换 ${count / 5} 组` : '换一注';
+      if (lbl) lbl.textContent = count > 1 ? `换 ${count} 组` : '换一注';
       const title = document.getElementById('single-card-title');
-      if (title) title.textContent = count > 1 ? `机选号码 · ${count / 5} 组` : '单注选号';
+      if (title) title.textContent = count > 1 ? `选号生成 · ${count} 组` : '单注选号';
     }
 
     function renderHeroGeneration(count = getHeroGenCount()) {
@@ -645,7 +645,6 @@
         const right = document.createElement('div');
         right.className = 'flex items-center gap-2.5 text-xs text-slate-400 flex-wrap';
         right.innerHTML = `
-          <span title="${item.metrics.markovDetail}">和值 <b>${item.metrics.sum}</b>　 AC <b>${item.metrics.acVal}</b></span>
           <button data-idx="${idx}" class="btn-copy-single-row link" aria-label="复制第${idx+1}注">复制</button>
         `;
 
@@ -661,7 +660,7 @@
           const idx = parseInt(e.target.getAttribute('data-idx'));
           const target = fiveBatchList[idx];
           if (target) {
-            const txt = `大乐透方案${idx+1}：前区 [${target.front.map(x => String(x).padStart(2, '0')).join(' ')}] + 后区 [${target.back.map(x => String(x).padStart(2, '0')).join(' ')}] (和值${target.metrics.sum} | AC=${target.metrics.acVal} | ${target.metrics.hotColdStr})`;
+            const txt = `${target.front.map(n=>String(n).padStart(2,'0')).join(' ')} + ${target.back.map(n=>String(n).padStart(2,'0')).join(' ')}`;
             copyTextToClipboard(txt, `已复制第 ${idx+1} 注方案`);
           }
         });
@@ -909,7 +908,7 @@
       const batchCountSel = document.getElementById('batch-count-select');
       try {
         const savedHero = parseInt(localStorage.getItem('dlt_hero_count_v1') || '', 10);
-        if (heroCountSel && savedHero >= 5 && savedHero <= 50 && savedHero % 5 === 0) {
+        if (heroCountSel && savedHero >= 1 && savedHero <= 50) {
           const presetVals = [...heroCountSel.options].map(o => o.value);
           if (presetVals.includes(String(savedHero))) {
             heroCountSel.value = String(savedHero);
@@ -991,7 +990,7 @@
         const lines = fiveBatchList.map((item, i) => {
           const f = item.front.map(n => String(n).padStart(2, '0')).join(' ');
           const b = item.back.map(n => String(n).padStart(2, '0')).join(' ');
-          return `第${i+1}注：前区 [${f}] + 后区 [${b}] (和值${item.metrics.sum} | AC=${item.metrics.acVal} | ${item.metrics.hotColdStr})`;
+          return `${f} + ${b}`;
         });
         copyTextToClipboard(lines.join('\n'), '已复制全部号码');
       });
@@ -1100,6 +1099,7 @@
 
       // Initial generation
       renderHeroGeneration(getHeroGenCount());
+      renderBatchFive(getBatchGenCount());
       updateUI();
       if (location.hash === "#trends") tabBtnTrends.click();
     });
